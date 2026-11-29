@@ -30,6 +30,6 @@
     { "timeSec": 53.00, "sfx": "cinema/heartbeat_deep.wav", "gain": 0.85, "action": "Pulled inside - heartbeat 2" },
     { "timeSec": 55.00, "sfx": "cinema/heartbeat_deep.wav", "gain": 0.90, "action": "Pulled inside - heartbeat 3" },
     { "timeSec": 57.00, "sfx": "cinema/whoosh_fast.wav", "gain": 0.90, "action": "Deepening suction" },
-    { "timeSec": 59.50, "sfx": "cinema/crater_boom.wav", "gain": 1.00, "action": "Final Blackout BOOM" }
+    { "timeSec": 59.25, "sfx": "cinema/crater_boom.wav", "gain": 1.00, "action": "Final Blackout BOOM" }
   ]
 }

@@ -229,8 +229,12 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
                 <polygon points={`${podX},${height * 0.625} ${podX + 46},${height * 0.63} ${podX},${height * 0.635}`} fill="#111315" stroke="#F4F5F7" strokeWidth={2} />
               </g>
             )}
-            <BoneStickman x={width * 0.36} y={floorY} scale={s * 0.72} variant="citizen" pose={isTwoShot ? 'walk' : 'idle'} eyeMode="crescent" />
-            <BoneStickman x={width * 0.64} y={floorY} scale={s * 0.72} variant="citizen" pose={isTwoShot ? 'walk' : 'idle'} eyeMode="crescent" flipX />
+            {isTwoShot && (
+              <>
+                <BoneStickman x={width * 0.36} y={floorY} scale={s * 0.72} variant="citizen" pose="walk" eyeMode="crescent" />
+                <BoneStickman x={width * 0.64} y={floorY} scale={s * 0.72} variant="citizen" pose="walk" eyeMode="crescent" flipX />
+              </>
+            )}
             {frame > 220 && frame < 260 && <circle cx={width * 0.5} cy={floorY - 125} r={18} fill={CYAN} filter="url(#cglow)" />}
           </svg>
         </CameraRig>
@@ -242,7 +246,7 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
   if (frame < 600) {
     const isMotherCU = frame >= 390 && frame < 465;
     const motherX = interpolate(frame, [390, 440], [width * 0.62, width * 0.44], CLAMP);
-    const brotherX = interpolate(frame, [465, 540], [width * 0.9, width * 0.7], CLAMP);
+    const brotherX = interpolate(frame, [465, 540], [width * 0.92, width * 0.65], CLAMP);
     const zoom = isMotherCU ? 1.52 : interpolate(frame, [300, 600], [1.1, 1.22], CLAMP);
     return (
       <AbsoluteFill>
@@ -250,12 +254,23 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
           <CarbonyxWorld width={width} height={height} warmInterior sootIntensity={0.25} />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <BoneStickman x={width * 0.30} y={floorY} scale={s * 0.85} eyeMode="crescent" />
-            <BoneStickman x={isMotherCU ? motherX : width * 0.54} y={floorY} scale={s * 0.88} variant="mother" pose={isMotherCU ? 'walk' : 'idle'} eyeMode="crescent" flipX />
+            {/* ForeheadTapRipple */}
+            {isMotherCU && frame >= 432 && frame < 462 && (
+              <circle cx={width * 0.30} cy={floorY - 195 * s * 0.85} r={(frame - 432) * 3} fill="none" stroke="#7CF3FF" strokeWidth={3} opacity={1 - (frame - 432) / 30} />
+            )}
+            <BoneStickman x={isMotherCU ? motherX : width * 0.54} y={floorY} scale={s * 0.88} variant="mother" pose={isMotherCU ? (frame > 425 ? 'shield' : 'walk') : 'idle'} eyeMode="crescent" flipX />
             {!isMotherCU && (
               <>
                 <BoneStickman x={width * 0.78} y={floorY} scale={s * 0.94} variant="father" eyeMode="crescent" flipX />
                 <BoneStickman x={width * 0.14} y={floorY} scale={s * 0.58} variant="sister" eyeMode="crescent" />
                 <BoneStickman x={brotherX} y={floorY} scale={s * 0.65} variant="brother" pose="run" eyeMode="twin-sparks" flipX />
+                {/* Echo-Puck 10cm Shadow-Puppet */}
+                {frame >= 485 && frame < 545 && (
+                  <g>
+                    <polygon points={`${brotherX - 24},${floorY - 170} ${brotherX - 50},${floorY - 225} ${brotherX + 2},${floorY - 225}`} fill="#7CF3FF" opacity={0.45} />
+                    <circle cx={brotherX - 24} cy={floorY - 245} r={11} fill="#111315" stroke="#7CF3FF" strokeWidth={2} />
+                  </g>
+                )}
               </>
             )}
           </svg>
@@ -280,8 +295,9 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
           <CarbonyxWorld width={width} height={height} riftProgress={rift} nibSpireTiltDeg={tilt} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <BoneStickman x={width * 0.22 - runDist} y={floorY - 10} scale={s * 0.48} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
-            <BoneStickman x={width * 0.78 + runDist * 0.55} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
-            <BoneStickman x={width * 0.46} y={floorY} scale={s * 0.88} pose="shield" eyeMode="hollow-ring" />
+            <BoneStickman x={width * 0.85 + runDist * 0.65} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
+            {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.24} scale={s * 0.68} variant="void00" eyeMode="slit" />}
+            <BoneStickman x={width * 0.44} y={floorY} scale={s * 0.88} pose={frame < 675 ? "duck" : frame < 840 ? "idle" : "landing"} eyeMode="hollow-ring" />
           </svg>
         </CameraRig>
       </AbsoluteFill>
@@ -353,12 +369,12 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
 
   // Shots 16-17 (1260-1545): Leap + Gravity Tether + Frozen Family
   if (frame < 1545) {
-    const yAt = (f: number) => interpolate(f, [1260, 1395], [floorY, height * 0.42], CLAMP);
+    const yAt = (f: number) => interpolate(f, [1260, 1395], [floorY, height * 0.49], CLAMP);
     const rushY = yAt(frame);
     const pose = frame >= 1330 ? 'pulled' : 'run';
     return (
       <AbsoluteFill>
-        <CameraRig zoom={frame >= 1395 ? 1.48 : 1.25} tiltDeg={-5} shake={0.55}>
+        <CameraRig zoom={frame >= 1395 ? 1.14 : 1.18} tiltDeg={-5} shake={0.55}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={30} nibSpirePowered={false} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <GlowDefs />
@@ -394,7 +410,7 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
   // Shot 18 (1545-1785): Overhead Hole Vortex Pull
   const sinkScale = interpolate(frame, [1545, 1785], [s * 0.95, s * 0.34]);
   const sinkY = interpolate(frame, [1545, 1785], [height * 0.68, height * 0.38]);
-  const spin = (frame - 1545) * 1.4;
+  const spin = Math.sin((frame - 1545) * 0.08) * 18;
   return (
     <AbsoluteFill>
       <CameraRig zoom={1.18} shake={0.4}>
@@ -402,6 +418,8 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
         <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
           <GlowDefs />
           <VortexDust frame={frame} width={width} height={height} />
+          {/* fadeToBlack */}
+          {frame >= 1745 && <rect width={width} height={height} fill="#000000" opacity={interpolate(frame, [1745, 1785], [0, 0.92], CLAMP)} />}
           <g transform={`rotate(${spin} ${width * 0.5} ${sinkY - sinkScale * 60})`} filter="url(#cglow)">
             <BoneStickman x={width * 0.5} y={sinkY} scale={sinkScale} pose="pulled" eyeMode="hollow-ring" warriorSuit frictionIgnite />
           </g>

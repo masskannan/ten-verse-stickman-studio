@@ -145,16 +145,16 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     lKneeDeg = 12;
     rHipDeg = 38;
     rKneeDeg = 20;
-    lShDeg = -32;
-    lElDeg = -12;
-    rShDeg = 112;
-    rElDeg = 85;
+    lShDeg = -48;
+    lElDeg = -18;
+    rShDeg = 44;
+    rElDeg = 16;
   } else if (pose === 'pulled') {
     torsoDeg = -32;
     hipY = -88;
-    lHipDeg = 25;
+    lHipDeg = 22 + Math.sin(frame * 0.4) * 14;
     lKneeDeg = 42;
-    rHipDeg = 10;
+    rHipDeg = 10 - Math.sin(frame * 0.4) * 14;
     rKneeDeg = 28;
     lShDeg = -145;
     lElDeg = -165;
@@ -228,8 +228,8 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   return (
     <g transform={`translate(${x}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
       {guardianAura && (
-        <g opacity={0.32}>
-          <path d="M -95 -20 L -75 -210 L 0 -290 L 75 -210 L 95 -20" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
+        <g opacity={0.32} transform={`translate(${shX}, 0)`}>
+          <path d="M -90 -10 Q -95 -195 -45 -245 Q 0 -275 45 -245 Q 95 -195 90 -10" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
           <circle cx="0" cy="-315" r="44" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
           <polygon points="-24,-322 -6,-315 -20,-309" fill="#7CF3FF" />
           <polygon points="24,-322 6,-315 20,-309" fill="#7CF3FF" />
@@ -245,7 +245,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
         />
       )}
 
-      {!warriorSuit && (variant === 'hero05' || variant === 'mother' || variant === 'citizen') && (
+      {!warriorSuit && (variant === 'hero05' || variant === 'mother') && (
         <path
           d={`M ${shX - 6} ${shY + 4} Q ${shX - 52} ${shY - 10 + wave * 0.6} ${shX - 102} ${shY + 14 - wave} Q ${shX - 60} ${shY + 26 + wave * 0.4} ${shX - 10} ${shY + 14} Z`}
           fill={stasisWireframe ? 'none' : variant === 'mother' ? '#F4F5F7' : '#1C1E22'}
@@ -269,7 +269,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
           <polygon points="40,-4 10,-10 12,16 36,18" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
           <polygon points="-24,2 24,2 14,38 -14,38" fill="#1C1E22" stroke="#7CF3FF" strokeWidth="2.4" />
           <polygon points="0,10 10,20 0,30 -10,20" fill="#FFFFFF" stroke="#7CF3FF" strokeWidth="2" />
-          <rect x="-16" y="74" width="32" height="10" rx="3" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
+          <rect x="-16" y="66" width="32" height="10" rx="3" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
         </g>
       )}
 
@@ -278,6 +278,13 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
 
       <path d={rArmPath} stroke={rim} strokeWidth={strokeW + 3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d={rArmPath} stroke={fillMode} strokeWidth={strokeW - 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+
+      {/* Sister Mini Friction-Lantern */}
+      {variant === 'sister' && (
+        <g transform={`translate(${rHandX}, ${rHandY})`}>
+          <rect x="-7" y="-10" width="14" height="18" rx="3" fill="#FFF4D6" stroke="#111315" strokeWidth="2" />
+        </g>
+      )}
 
       {variant === 'father' && (
         <g transform={`translate(${rHandX}, ${rHandY})`}>

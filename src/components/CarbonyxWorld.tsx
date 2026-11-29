@@ -166,7 +166,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
       )}
 
       {/* Tension-Ribbons */}
-      <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />
+      {riftProgress < 0.8 && <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />}
 
       {/* Basalt Carbon Floor + Quake Cracks */}
       <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill={CARBONYX_PALETTE.groundBasaltCarbonFloor.hex} />
