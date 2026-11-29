@@ -1,3 +1,5 @@
+import { ReelAssembler } from './scenes/ReelAssembler';
+import reelManifest from './lore/reel_manifest.json';
 import { DevInsideComputer } from './scenes/DevInsideComputer';
 import { ArunStackOverflowLoop60 } from './scenes/ArunStackOverflowLoop60';
 import { Episode01MaxLoop } from './scenes/Episode01MaxLoop';
@@ -6,9 +8,19 @@ import React from 'react';
 import { Composition } from 'remotion';
 import { Episode01Carbonyx } from './scenes/Episode01Carbonyx';
 
+const reelFrames = Math.max(30, Math.round(reelManifest.clips.reduce((a, c) => a + c.durationSec, 0) * reelManifest.fps));
+
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="ReelAssembler"
+        component={ReelAssembler}
+        durationInFrames={reelFrames}
+        fps={reelManifest.fps}
+        width={reelManifest.width}
+        height={reelManifest.height}
+      />
       <Composition
         id="ArunStackOverflowLoop60"
         component={ArunStackOverflowLoop60}

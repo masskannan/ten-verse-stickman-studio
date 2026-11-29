@@ -1,17 +1,18 @@
-name: Render THE 10-VERSE Episode 1
+name: THE 10-VERSE Universal Cinema Pipeline
 
 on:
   workflow_dispatch:
     inputs:
-      format:
-        description: 'Render format (reels, youtube, both)'
+      mode:
+        description: 'Pipeline mode (assembler, arun60, carbonyx60, maxloop30)'
         required: true
-        default: 'reels'
+        default: 'assembler'
         type: choice
         options:
-          - reels
-          - youtube
-          - both
+          - assembler
+          - arun60
+          - carbonyx60
+          - maxloop30
 
 concurrency:
   group: render-cinema-${{ github.ref }}
@@ -22,7 +23,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
@@ -36,56 +36,47 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: Run 3-Agent Director & Framing QA
-        env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
-        run: python3 scripts/agents_director.py
+      - name: TypeScript QA Check
+        run: npx tsc --noEmit
 
-      - name: Pre-Flight QA & TypeScript Check
-        run: |
-          python3 scripts/preflight_check.py
-          npx tsc --noEmit
-
-      - name: Install & Mix 3-Layer CC0 SFX
+      - name: Install CC0 SFX & Mix Audio
         run: |
           python3 scripts/install_cc0_sfx.py
-          python3 scripts/mix_cc0_sfx.py && python3 scripts/mix_maxloop_sfx.py && python3 scripts/mix_arun60_sfx.py
+          python3 scripts/mix_manifest_sfx.py
+          python3 scripts/mix_maxloop_sfx.py
+          python3 scripts/mix_arun60_sfx.py
 
       - name: Prepare Output Directory
         run: mkdir -p out
 
-      - name: Render 9:16 Reels (1080x1920, 60.0s)
-        if: inputs.format == 'reels' || inputs.format == 'both'
-        run: npx remotion render src/index.ts ArunStackOverflowLoop60 out/arun_stackoverflow_loop60.mp4 --codec=h264 --crf=23
-
-      - name: Render 16:9 YouTube (1920x1080, 60.0s)
-        if: inputs.format == 'youtube' || inputs.format == 'both'
-        run: npx remotion render src/index.ts TenVerseEp01YouTube out/ep01_carbonyx_youtube.mp4 --codec=h264 --crf=23
-
-      - name: Compress MP4 (70% smaller, zero blur)
+      - name: Render Selected Composition
         run: |
-          for f in out/*.mp4; do
-            ffmpeg -y -i "$f" -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k "${f%.mp4}_opt.mp4"
-            mv "${f%.mp4}_opt.mp4" "$f"
-          done
+          if [ "${{ inputs.mode }}" = "arun60" ]; then
+            npx remotion render src/index.ts ArunStackOverflowLoop60 out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "carbonyx60" ]; then
+            npx remotion render src/index.ts TenVerseEp01Reels out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "maxloop30" ]; then
+            npx remotion render src/index.ts TenVerseEp01MaxLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
+          else
+            npx remotion render src/index.ts ReelAssembler out/ten_verse_output.mp4 --codec=h264 --crf=23
+          fi
 
-      - name: Upload Rendered Video Artifact
+      - name: Compress MP4 (70% smaller)
+        run: |
+          ffmpeg -y -i out/ten_verse_output.mp4 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k -shortest out/ten_verse_final.mp4
+          mv out/ten_verse_final.mp4 out/ten_verse_output.mp4
+
+      - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: ten-verse-ep01-carbonyx
-          path: out/*.mp4
+          name: ten-verse-cinema-output
+          path: out/ten_verse_output.mp4
 
-      - name: Send to Telegram
+      - name: Send to @The10VerseStudioBot
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
-            for f in out/*.mp4; do
-              ls -lh "$f"
-              curl -sS -f -F "chat_id=$TG_CHAT" -F "video=@$f" -F "caption=THE 10-VERSE EP01: CARBONYX v3 (60.0s)" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
-            done
-          else
-            echo "Telegram secrets not set; artifact uploaded only."
+            curl -sS -f -F "chat_id=$TG_CHAT" -F "video=@out/ten_verse_output.mp4" -F "caption=THE 10-VERSE (${{ inputs.mode }})" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
           fi
