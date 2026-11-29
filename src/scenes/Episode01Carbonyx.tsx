@@ -267,8 +267,8 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
                 {/* Echo-Puck 10cm Shadow-Puppet */}
                 {frame >= 485 && frame < 545 && (
                   <g>
-                    <polygon points={`${brotherX - 24},${floorY - 170} ${brotherX - 50},${floorY - 225} ${brotherX + 2},${floorY - 225}`} fill="#7CF3FF" opacity={0.45} />
-                    <circle cx={brotherX - 24} cy={floorY - 245} r={11} fill="#111315" stroke="#7CF3FF" strokeWidth={2} />
+                    <polygon points={`${brotherX - 24},${floorY - 340} ${brotherX - 50},${floorY - 395} ${brotherX + 2},${floorY - 395}`} fill="#7CF3FF" opacity={0.45} />
+                    <circle cx={brotherX - 24} cy={floorY - 415} r={11} fill="#111315" stroke="#7CF3FF" strokeWidth={2} />
                   </g>
                 )}
               </>
@@ -297,6 +297,13 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
             <BoneStickman x={width * 0.22 - runDist} y={floorY - 10} scale={s * 0.48} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
             <BoneStickman x={width * 0.85 + runDist * 0.65} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
             {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.24} scale={s * 0.68} variant="void00" eyeMode="slit" />}
+            {/* HuddledFamily */}
+            {frame >= 750 && (
+              <g opacity={0.85}>
+                <BoneStickman x={width * 0.14} y={floorY} scale={s * 0.50} variant="sister" pose="duck" />
+                <BoneStickman x={width * 0.25} y={floorY} scale={s * 0.68} variant="mother" pose="duck" />
+              </g>
+            )}
             <BoneStickman x={width * 0.44} y={floorY} scale={s * 0.88} pose={frame < 675 ? "duck" : frame < 840 ? "idle" : "landing"} eyeMode="hollow-ring" />
           </svg>
         </CameraRig>
@@ -318,18 +325,19 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
     const punch = transformed ? 0.3 * Math.exp(-t / 9) : 0;
     const pop = transformed ? 1 + 0.14 * Math.exp(-t / 7) : 1;
     const shake = transformed && frame < 1075 ? 1.2 : transformed && frame < 1140 ? 0.6 : 0.12;
+    const panY = isECU ? 240 : 0;
     const zoom = isECU ? interpolate(frame, [930, 990], [1.7, 1.82], CLAMP) : transformed ? 1.44 + punch : 1.28;
 
     return (
       <AbsoluteFill>
-        <CameraRig zoom={zoom} shake={shake}>
+        <CameraRig zoom={zoom} panY={panY} shake={shake}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={25} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <GlowDefs />
             {isECU && frame >= 952 && (
               <g filter="url(#cglow)">
-                <circle cx={width * 0.5 + 85} cy={floorY - 295} r={shockR} fill="none" stroke={CYAN} strokeWidth={6} opacity={Math.max(0, 1 - shockR / 420)} />
-                {frame >= 960 && <circle cx={width * 0.5 + 85} cy={floorY - 295} r={shockR2} fill="none" stroke="#FFFFFF" strokeWidth={3} opacity={Math.max(0, 1 - shockR2 / 420)} />}
+                <circle cx={width * 0.5 + 85} cy={floorY - 560} r={shockR} fill="none" stroke={CYAN} strokeWidth={6} opacity={Math.max(0, 1 - shockR / 420)} />
+                {frame >= 960 && <circle cx={width * 0.5 + 85} cy={floorY - 560} r={shockR2} fill="none" stroke="#FFFFFF" strokeWidth={3} opacity={Math.max(0, 1 - shockR2 / 420)} />}
               </g>
             )}
             {assembling && (
