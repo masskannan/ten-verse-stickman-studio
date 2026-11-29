@@ -13,6 +13,10 @@ on:
           - youtube
           - both
 
+concurrency:
+  group: render-cinema-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   render:
     runs-on: ubuntu-latest
@@ -23,17 +27,24 @@ jobs:
         with:
           node-version: '20'
 
-      - name: Install dependencies
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install Node Dependencies
         run: npm install --no-audit --no-fund
 
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: TypeScript QA Check
-        run: npx tsc --noEmit
+      - name: Pre-Flight QA & TypeScript Check
+        run: |
+          python3 scripts/preflight_check.py
+          npx tsc --noEmit
 
-      - name: Synthesize 60.0s Cinema SFX Audio
-        run: python3 scripts/install_cc0_sfx.py && python3 scripts/mix_cc0_sfx.py
+      - name: Install & Mix 3-Layer CC0 SFX
+        run: |
+          python3 scripts/install_cc0_sfx.py
+          python3 scripts/mix_cc0_sfx.py
 
       - name: Prepare Output Directory
         run: mkdir -p out
@@ -52,15 +63,16 @@ jobs:
           name: ten-verse-ep01-carbonyx
           path: out/*.mp4
 
-      - name: Send to Telegram (if secrets configured)
+      - name: Send to Telegram
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
             for f in out/*.mp4; do
-              curl -s -F "chat_id=$TG_CHAT" -F "video=@$f" -F "caption=THE 10-VERSE EP01: CARBONYX (60.0s)" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
+              ls -lh "$f"
+              curl -sS -f -F "chat_id=$TG_CHAT" -F "video=@$f" -F "caption=THE 10-VERSE EP01: CARBONYX v3 (60.0s)" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
             done
           else
-            echo "Telegram secrets not set yet; skipping Telegram upload (MP4 saved in GitHub Artifacts)."
+            echo "Telegram secrets not set; artifact uploaded only."
           fi
