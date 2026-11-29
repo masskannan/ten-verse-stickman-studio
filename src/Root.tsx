@@ -1,3 +1,4 @@
+import { ArunStackOverflowLoop60 } from './scenes/ArunStackOverflowLoop60';
 import { Episode01MaxLoop } from './scenes/Episode01MaxLoop';
 import { Episode01Loop45 } from './scenes/Episode01Loop45';
 import React from 'react';
@@ -7,6 +8,14 @@ import { Episode01Carbonyx } from './scenes/Episode01Carbonyx';
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="ArunStackOverflowLoop60"
+        component={ArunStackOverflowLoop60}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
       <Composition
         id="TenVerseEp01MaxLoop"
         component={Episode01MaxLoop}
