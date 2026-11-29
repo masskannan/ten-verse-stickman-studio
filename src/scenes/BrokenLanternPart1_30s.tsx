@@ -3,7 +3,7 @@ import { AbsoluteFill, interpolate, spring, useCurrentFrame, useVideoConfig } fr
 import { carbonyxTheme } from '../theme/carbonyxTheme';
 import { SEAM_30S, Pose } from '../lore/continuity_lock';
 import { StickmanCinemaRig } from '../components/StickmanCinemaRig';
-import { BgMesh, PartingClouds, LivingCarbonyxStreet, CinemaOverlays } from '../components/CarbonyxCity3D';
+import { BgMesh, LivingCarbonyxStreet, CinemaOverlays } from '../components/CarbonyxCity3D';
 
 const { colors, ease, spring: springCfg } = carbonyxTheme;
 
@@ -11,13 +11,13 @@ export const BrokenLanternPart1_30s: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
-  const s2 = Math.round(2.3 * fps); // 69: Puddle Splash ECU
+  const s2 = Math.round(2.5 * fps); // 75: Puddle Splash ECU
   const s3 = 4 * fps;               // 120: Living Street Walk + Mini Drone
   const s4 = 10 * fps;              // 300: Crimson Grab & Shove -> Civilian Falls + Drone Snatch
   const s5 = 12 * fps;              // 360: ECU Drone Shatter
   const s6 = 15 * fps;              // 450: Eye Ignite ECU
   const s7 = 20 * fps;              // 600: Whip-Pan Scarf Rescue
-  const s8 = 26 * fps;              // 780: Seam Lock Crouch (ends at 900 on SEAM_30S)
+  const s8 = 26 * fps;              // 780: Seam Lock Crouch
   const sEnd = 30 * fps;
 
   const inHold = (frame >= s2 + 8 && frame <= s2 + 23) || (frame >= s5 + 25 && frame <= s5 + 40) || frame >= sEnd - 20;
@@ -42,10 +42,15 @@ export const BrokenLanternPart1_30s: React.FC = () => {
   const fallPose: Pose = { torsoLean: -68, hipY: -22, lShoulder: -95, lElbow: -20, rShoulder: -70, rElbow: -30, lHip: 60, lKnee: 35, rHip: 78, rKnee: 15 };
   const snatchPose: Pose = { torsoLean: 24, hipY: -82, lShoulder: -40, lElbow: -20, rShoulder: 82, rElbow: -10, lHip: -25, lKnee: 30, rHip: 30, rKnee: 20 };
 
+  // Shot 1: Seamless Full-Bleed Orbital -> Cloud Dive -> Street Arrival (NO floating card!)
+  const orbitFade = interpolate(frame, [20, 48], [1, 0], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const streetReveal = interpolate(frame, [28, 56], [0, 1], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const streetArrivalScale = interpolate(frame, [28, s2], [1.42, 1.0], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cloudPassScale = interpolate(frame, [10, 62], [1.0, 2.7], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const cloudPassOp = interpolate(frame, [10, 45, 65], [0.95, 0.75, 0], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
   const titleSpring = spring({ frame: frame - 4, fps, config: springCfg.snappy });
-  const titleExit = interpolate(frame, [s2 + 20, s3], [1, 0], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const diveP = interpolate(frame, [0, s2], [0, 1], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const diveZ = interpolate(diveP, [0, 1], [-1700, 0], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const titleExit = interpolate(frame, [s2 + 12, s3], [1, 0], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const sparkY = interpolate(frame, [0, s2], [-60, 1520], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const puddleR = interpolate(frame, [s2, s2 + 22], [12, 360], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
 
@@ -62,11 +67,11 @@ export const BrokenLanternPart1_30s: React.FC = () => {
   const seamZoom = frame >= s8 ? interpolate(frame, [s8, sEnd], [1.0, 1.18], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 1.0;
 
   return (
-    <AbsoluteFill style={{ backgroundColor: colors.bg, overflow: 'hidden', perspective: '1000px' }}>
+    <AbsoluteFill style={{ backgroundColor: colors.bg, overflow: 'hidden' }}>
       <BgMesh frame={frame} />
       <AbsoluteFill
         style={{
-          transform: `translate3d(${floatX + whipX}px, ${floatY}px, ${frame < s2 ? diveZ : 0}px) rotate(${floatRot}deg) scale(${1.04 * seamZoom})`,
+          transform: `translate(${floatX + whipX}px, ${floatY}px) rotate(${floatRot}deg) scale(${1.04 * seamZoom})`,
           transformOrigin: '52% 72%',
           filter: whipBlur > 0 ? `blur(${whipBlur}px)` : undefined,
         }}
@@ -74,8 +79,29 @@ export const BrokenLanternPart1_30s: React.FC = () => {
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           {frame < s2 && (
             <>
-              <LivingCarbonyxStreet floatX={floatX} floatY={floatY} frame={frame} width={width} height={height} />
-              <PartingClouds progress={diveP} />
+              {/* Full-bleed Street arriving smoothly through fog */}
+              <g transform={`translate(540, 1100) scale(${streetArrivalScale}) translate(-540, -1100)`} opacity={streetReveal}>
+                <LivingCarbonyxStreet floatX={floatX} floatY={floatY} frame={frame} width={width} height={height} />
+              </g>
+
+              {/* Full-bleed Curved Earth Horizon (0..1.5s) */}
+              <g opacity={orbitFade}>
+                <rect x={0} y={0} width={width} height={height} fill="#050811" />
+                <circle cx={540} cy={2250} r={1480} fill={colors.slateTeal} stroke={colors.heroCyan} strokeWidth={5} opacity={0.85} />
+                {Array.from({ length: 18 }).map((_, i) => (
+                  <circle key={i} cx={160 + (i * 47) % 760} cy={880 + (i * 31) % 240} r={3.5} fill={colors.amber} opacity={0.65} />
+                ))}
+              </g>
+
+              {/* Full-bleed Passing Cloud Strata */}
+              <g transform={`translate(540, 960) scale(${cloudPassScale}) translate(-540, -960)`} opacity={cloudPassOp}>
+                <ellipse cx={200} cy={620} rx={420} ry={150} fill="#64748B" opacity={0.6} />
+                <ellipse cx={860} cy={660} rx={440} ry={160} fill="#94A3B8" opacity={0.5} />
+                <ellipse cx={540} cy={980} rx={520} ry={180} fill="#475569" opacity={0.55} />
+                <ellipse cx={260} cy={1320} rx={460} ry={160} fill="#64748B" opacity={0.45} />
+                <ellipse cx={840} cy={1360} rx={440} ry={150} fill="#94A3B8" opacity={0.45} />
+              </g>
+
               <circle cx={540} cy={sparkY} r={14} fill={colors.heroCyan} />
               <text x={540} y={420 + interpolate(titleSpring, [0, 1], [35, 0], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} textAnchor="middle" fill="#F4F4F5" fontSize={44} fontWeight="800" letterSpacing={8} fontFamily="sans-serif" opacity={titleSpring * titleExit}>
                 DIM-01 · CARBONYX
@@ -106,7 +132,6 @@ export const BrokenLanternPart1_30s: React.FC = () => {
             </>
           )}
 
-          {/* SHOT 4: Crimson Threat Grabs/Shoves Civilian -> Civilian Falls + Drone Snatched */}
           {frame >= s4 && frame < s5 && (
             <>
               <LivingCarbonyxStreet floatX={floatX} floatY={floatY} frame={frame} width={width} height={height} />
