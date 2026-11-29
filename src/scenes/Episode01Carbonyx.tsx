@@ -155,6 +155,15 @@ export const Episode01Carbonyx: React.FC = () => {
         <CameraRig zoom={frame >= 1395 ? 1.48 : 1.25} tiltDeg={-5} shake={0.55}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={30} nibSpirePowered={false} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
+            {frame >= 1395 && (
+              <g opacity={0.7}>
+                <BoneStickman x={width * 0.20} y={floorY} scale={s * 0.55} variant="father" pose="shield" stasisWireframe />
+                <BoneStickman x={width * 0.34} y={floorY} scale={s * 0.52} variant="mother" stasisWireframe flipX />
+                <BoneStickman x={width * 0.68} y={floorY} scale={s * 0.42} variant="brother" stasisWireframe flipX />
+                <BoneStickman x={width * 0.80} y={floorY} scale={s * 0.38} variant="sister" stasisWireframe flipX />
+              </g>
+            )}
+            
             {frame >= 1330 && <line x1={width * 0.5} y1={height * 0.16} x2={width * 0.5} y2={rushY - 120} stroke="#FF003C" strokeWidth={8} opacity={0.85} />}
             <BoneStickman x={width * 0.5} y={rushY} scale={s * 0.9} pose={frame >= 1330 ? 'pulled' : 'run'} eyeMode="hollow-ring" warriorSuit frictionIgnite />
           </svg>
