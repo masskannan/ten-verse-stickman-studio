@@ -7,7 +7,7 @@ import { BoneStickman } from '../components/BoneStickman';
 const CLAMP = { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' } as const;
 const CYAN = '#7CF3FF';
 const TAMIL_FONT = "'Noto Sans Tamil','Noto Serif Tamil','Latha',sans-serif";
-const SHOW_CAPTIONS = true;
+const SHOW_CAPTIONS = false;
 
 // deterministic pseudo-random (same result every render)
 const rnd = (n: number) => {
