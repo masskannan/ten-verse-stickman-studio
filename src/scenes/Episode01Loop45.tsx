@@ -24,7 +24,7 @@ export const Episode01Loop45: React.FC = () => {
     frame < 870 ? interpolate(frame, [660, 870], [1.4, 1.1], CLAMP) :
     frame < 945 ? 1.25 :
     frame < 1140 ? 1.15 :
-    frame < 1215 ? 1.72 :
+    frame < 1215 ? 1.38 :
     interpolate(frame, [1215, 1350], [1.0, 1.35], CLAMP);
 
   const shake =
@@ -60,8 +60,8 @@ export const Episode01Loop45: React.FC = () => {
     frame < 30 ? interpolate(frame, [0, 15, 30], [-150, floorY, floorY], { ...CLAMP, easing: Easing.out(Easing.quad) }) :
     frame < 495 ? floorY :
     frame < 750 ? interpolate(frame, [495, 660], [floorY, height * 0.34], CLAMP) :
-    frame < 870 ? interpolate(frame, [750, 870], [height * 0.34, height * 0.25], CLAMP) :
-    height * 0.25;
+    frame < 870 ? interpolate(frame, [750, 870], [height * 0.38, height * 0.44], CLAMP) :
+    height * 0.44;
 
   const heroX =
     frame >= 195 && frame < 285 ? interpolate(frame, [195, 240, 285], [width * 0.5, width * 0.76, width * 0.16], CLAMP) :
@@ -82,11 +82,11 @@ export const Episode01Loop45: React.FC = () => {
 
   // Citizens Safe-Zone Continuity (Left concrete wall x < 0.20)
   const c1Saved = frame >= 260;
-  const c1X = c1Saved ? width * 0.09 : width * 0.76;
+  const c1X = c1Saved ? width * 0.06 : width * 0.76;
   const c1Y = c1Saved ? floorY : interpolate(frame, [90, 195], [floorY, height * 0.42], CLAMP);
 
   const c2Saved = frame >= 360;
-  const c2X = c2Saved ? width * 0.15 : width * 0.82;
+  const c2X = c2Saved ? width * 0.13 : width * 0.82;
   const c2Y = c2Saved ? floorY : interpolate(frame, [90, 285], [floorY, height * 0.38], CLAMP);
 
   // Kid + Chekhov's #FFE600 Yellow Ball
@@ -95,8 +95,8 @@ export const Episode01Loop45: React.FC = () => {
   const kidX =
     frame < 390 ? -200 :
     frame < 660 ? width * 0.56 :
-    frame < 840 ? interpolate(frame, [660, 840], [width * 0.56, width * 0.12], CLAMP) :
-    kidInVoid ? interpolate(frame, [1050, 1135], [width * 0.12, width * 0.50], CLAMP) : width * 0.12;
+    frame < 840 ? interpolate(frame, [660, 840], [width * 0.56, width * 0.21], CLAMP) :
+    kidInVoid ? interpolate(frame, [1050, 1135], [width * 0.21, width * 0.50], CLAMP) : width * 0.21;
   const kidY =
     frame < 495 ? interpolate(frame, [390, 495], [floorY, height * 0.38], CLAMP) :
     frame < 660 ? height * 0.38 :
@@ -115,7 +115,7 @@ export const Episode01Loop45: React.FC = () => {
         <CarbonyxWorld width={width} height={height} riftProgress={riftScale} nibSpireTiltDeg={frame >= 390 ? 22 : 12} nibSpirePowered={false} quakeCrack />
         <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
           {/* Left Concrete Safe-Zone Wall */}
-          <rect x={0} y={height * 0.56} width={width * 0.20} height={height * 0.22} fill="#1C1E22" stroke="#F4F5F7" strokeWidth={2.5} />
+          <rect x={0} y={height * 0.56} width={width * 0.27} height={height * 0.22} fill="#1C1E22" stroke="#F4F5F7" strokeWidth={2.5} />
 
           {/* Citizens */}
           {frame >= 90 && (

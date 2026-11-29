@@ -36,6 +36,12 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
+      - name: Run 3-Agent Director & Framing QA
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+        run: python3 scripts/agents_director.py
+
       - name: Pre-Flight QA & TypeScript Check
         run: |
           python3 scripts/preflight_check.py
