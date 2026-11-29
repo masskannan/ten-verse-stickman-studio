@@ -16,6 +16,7 @@ on:
           - newton30
           - coffee15
           - shortfilm60
+          - brokenlantern60
       clip_url:
         description: 'Optional direct video/image URL from Telegram'
         required: false
@@ -81,6 +82,8 @@ jobs:
             npx remotion render src/index.ts NewtonAppleLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "coffee15" ]; then
             npx remotion render src/index.ts CoffeeLoop15 out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "brokenlantern60" ]; then
+            npx remotion render src/index.ts BrokenLantern60 out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "shortfilm60" ]; then
             npx remotion render src/index.ts CarbonyxShortfilm60 out/ten_verse_output.mp4 --codec=h264 --crf=23
           else

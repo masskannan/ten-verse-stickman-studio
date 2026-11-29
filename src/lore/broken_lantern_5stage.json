@@ -1,0 +1,14 @@
+{
+  "schema": "shortfilm-prompt-5stage-v1",
+  "title": "THE BROKEN LANTERN (DIM-01 CARBONYX)",
+  "composition_id": "BrokenLantern60",
+  "camera_lens": "Sony Venice + Canon K-35 series",
+  "breathing_rule": "Handheld shot. Throughout, maintain an extremely subtle, breath-like camera float to enhance presence.",
+  "sound_rule": "Sound: No score. Production audio only.",
+  "imperfections": [
+    "charcoal-smudged matte ink outline on Hero #05",
+    "frayed tattered cyan (#00F5D4) energy scarf",
+    "cracked-glass warm amber (#FFB703) street lantern carried by civilian"
+  ],
+  "rhythm": "HOOK(0-3s) -> STILL_HOLD(15f) -> LANTERN_SHATTER(12s) -> STILL_HOLD(15f) -> RESCUE_WHIP(25.5s) -> PRE_IMPACT_HOLD(10f) -> SHOCKWAVE(32s) -> EMBER_PICKUP(40s) -> SONIC_FLIGHT(42-52s) -> RIFT_CLIFFHANGER(52-60s)"
+}
