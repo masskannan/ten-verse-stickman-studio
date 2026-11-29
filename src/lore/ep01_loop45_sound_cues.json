@@ -27,6 +27,6 @@
     { "timeSec": 35.20, "sfx": "cinema/whoosh_fast.wav", "gain": 0.85, "action": "Kid Cartoon Zip-Whoosh" },
     { "timeSec": 38.60, "sfx": "cinema/scarf_snag_boing.wav", "gain": 0.85, "action": "Double Facepalm Deflate" },
     { "timeSec": 40.20, "sfx": "cinema/whoosh_fast.wav", "gain": 0.90, "action": "Suction Whoosh" },
-    { "timeSec": 43.80, "sfx": "cinema/whoosh_fast.wav", "gain": 0.95, "action": "Rising Whoosh Peak -> F0 BOOM" }
+    { "timeSec": 44.35, "sfx": "cinema/whoosh_fast.wav", "gain": 0.95, "action": "Rising Whoosh Peak -> F0 BOOM" }
   ]
 }
