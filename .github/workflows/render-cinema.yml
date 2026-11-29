@@ -15,6 +15,7 @@ on:
           - maxloop30
           - newton30
           - coffee15
+          - brokenlantern_full60
           - shortfilm60
           - brokenlantern60
       clip_url:
@@ -82,6 +83,10 @@ jobs:
             npx remotion render src/index.ts NewtonAppleLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "coffee15" ]; then
             npx remotion render src/index.ts CoffeeLoop15 out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "brokenlantern_full60" ]; then
+            npx remotion render src/index.ts BrokenLanternPart1_30s out/part1.mp4 --codec=h264 --crf=20
+            npx remotion render src/index.ts BrokenLanternPart2_30s out/part2.mp4 --codec=h264 --crf=20
+            python3 scripts/merge_carbonyx_parts.py --part1 out/part1.mp4 --part2 out/part2.mp4 --audio public/audio/broken_lantern_sfx.wav --output out/ten_verse_output.mp4 --sheet out/contact_sheet.png
           elif [ "${{ inputs.mode }}" = "brokenlantern60" ]; then
             npx remotion render src/index.ts BrokenLantern60 out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "shortfilm60" ]; then
