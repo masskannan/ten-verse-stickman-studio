@@ -99,10 +99,13 @@ export const BrokenLanternPart1_30s: React.FC = () => {
             <>
               <LivingCarbonyxStreet floatX={floatX} floatY={floatY} frame={frame} width={width} height={height} />
               <StickmanCinemaRig x={civX} y={SEAM_30S.floorY} scale={1.15} color={colors.civilian} pose={walkCycle(frame)} frame={frame} />
-              <g transform={`translate(${civX + 54}, 1445)`}>
-                <polygon points="0,12 -75,115 75,115" fill={colors.amber} opacity={0.14} />
-                <rect x={-13} y={-17} width={26} height={34} rx={4} fill={colors.amber} stroke="#FFFFFF" strokeWidth={2} />
-                <line x1={-9} y1={-12} x2={9} y2={12} stroke={colors.ink} strokeWidth={2.5} />
+              <g transform={`translate(${civX + 68}, ${1390 + Math.sin(frame * 0.18) * 8})`}>
+                <polygon points="0,14 -88,155 88,155" fill={colors.amber} opacity={0.15} />
+                <line x1={-32} y1={-16} x2={-8} y2={-16} stroke="#94A3B8" strokeWidth={3} strokeDasharray={frame % 2 === 0 ? "6 3" : "3 6"} />
+                <line x1={8} y1={-16} x2={32} y2={-16} stroke="#94A3B8" strokeWidth={3} strokeDasharray={frame % 2 === 0 ? "3 6" : "6 3"} />
+                <ellipse cx={0} cy={0} rx={22} ry={13} fill="#1E293B" stroke={colors.amber} strokeWidth={2.5} />
+                <circle cx={6} cy={0} r={6} fill={colors.amber} />
+                <circle cx={6} cy={0} r={14} fill={colors.amber} opacity={0.25} />
               </g>
             </>
           )}
@@ -111,6 +114,7 @@ export const BrokenLanternPart1_30s: React.FC = () => {
             <>
               <LivingCarbonyxStreet floatX={floatX} floatY={floatY} frame={frame} width={width} height={height} />
               <StickmanCinemaRig x={410} y={SEAM_30S.floorY} scale={1.0} color={colors.civilian} pose={SEAM_30S.heroCrouchPose} tremble={2.5} frame={frame} />
+              <g transform={`translate(485, ${1425 + Math.sin(frame * 0.25) * 6})`}><ellipse cx={0} cy={0} rx={18} ry={11} fill="#1E293B" stroke={frame % 6 < 3 ? colors.threatRed : colors.amber} strokeWidth={2.5} /><circle cx={5} cy={0} r={5} fill={frame % 6 < 3 ? colors.threatRed : colors.amber} /></g>
               <StickmanCinemaRig x={675} y={1520} scale={loomScale} color={colors.threatRed} eyeColor="#FFFFFF" pose={walkCycle(frame, 0.08)} frame={frame} />
             </>
           )}

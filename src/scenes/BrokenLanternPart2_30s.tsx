@@ -121,10 +121,13 @@ export const BrokenLanternPart2_30s: React.FC = () => {
 
           {frame >= fRift && (
             <g opacity={riftSpring}>
-              <circle cx={540} cy={760} r={260 * riftPulse} fill="none" stroke={colors.heroCyan} strokeWidth={8} opacity={0.45} strokeDasharray="28 12" />
-              <text x={540} y={845} textAnchor="middle" fill={colors.heroCyan} fontSize={360} fontWeight="900" fontFamily="sans-serif" opacity={riftPulse}>?</text>
-              <StickmanCinemaRig x={540} y={1340} scale={1.45} color={colors.ink} eyeColor={colors.heroCyan} auraGlow={true} pose={idleFloatPose} scarf={true} scarfWhip={0.35} holdingEmber={true} frame={frame + 900} />
-              <text x={540} y={1790} textAnchor="middle" fill={colors.civilian} fontSize={26} letterSpacing={5} fontFamily="monospace">@tech_with_kanna • THE BROKEN LANTERN</text>
+              <polygon points="540,420 680,620 620,960 540,1080 460,960 400,620" fill="#05070D" stroke={colors.threatRed} strokeWidth={6} opacity={0.92} />
+              <ellipse cx={540} cy={740} rx={290 * riftPulse} ry={340 * riftPulse} fill="none" stroke={colors.heroCyan} strokeWidth={5} opacity={0.35} strokeDasharray="28 14" />
+              <ellipse cx={485} cy={715} rx={34 * riftPulse} ry={14} fill={colors.threatRed} opacity={0.95} />
+              <ellipse cx={595} cy={715} rx={34 * riftPulse} ry={14} fill={colors.threatRed} opacity={0.95} />
+              <circle cx={540} cy={interpolate(frame, [fRift + 140, fEnd], [1220, -40], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })} r={11} fill={colors.heroCyan} opacity={frame > fRift + 140 ? 0.9 : 0} />
+              <StickmanCinemaRig x={540} y={1340} scale={1.45} color={colors.ink} eyeColor={colors.heroCyan} auraGlow={true} pose={idleFloatPose} scarf={true} scarfWhip={0.35} holdingEmber={frame <= fRift + 140} frame={frame + 900} />
+              <text x={540} y={1790} textAnchor="middle" fill={colors.civilian} fontSize={26} letterSpacing={5} fontFamily="monospace">@tech_with_kanna • THE 10-VERSE</text>
             </g>
           )}
         </svg>
