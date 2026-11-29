@@ -56,7 +56,7 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Shots 5-8 (300-600): Warm Family -> Mother 2-Shot CU -> Father/Brother -> Sister Shoulder
+  // Shots 5-8 (300-600): Warm Family -> Mother 2-Shot CU -> Father/Brother -> Sister
   if (frame < 600) {
     const isMotherCU = frame >= 390 && frame < 465;
     const motherX = interpolate(frame, [390, 440], [width * 0.62, width * 0.44], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
@@ -82,7 +82,7 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Shots 9-12 (600-930): Quake -> Duck & Cover -> Sky Rift -> REAL Trip-Fall-Scramble-Run Panic
+  // Shots 9-12 (600-930): Quake -> Duck & Cover -> Sky Rift -> Clean Single Trip-Fall-Exit
   if (frame < 930) {
     const rift = interpolate(frame, [750, 840], [0.1, 1.0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
     const tilt = interpolate(frame, [750, 930], [0, 22], { extrapolateLeft: 'clamp' });
@@ -90,7 +90,7 @@ export const Episode01Carbonyx: React.FC = () => {
     const isDuck = frame >= 675 && frame < 750;
     const isEscape = frame >= 840;
     const tripProg = interpolate(frame, [845, 905], [0, 1], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-    const runDist = isEscape ? (frame - 840) * 9 : 0;
+    const runDist = isEscape ? (frame - 840) * 10 : 0;
 
     return (
       <AbsoluteFill>
@@ -98,12 +98,8 @@ export const Episode01Carbonyx: React.FC = () => {
         <CameraRig zoom={frame < 750 ? 1.32 : 1.12} shake={0.75} tiltDeg={frame < 675 ? -5 : Math.sin(frame * 0.8) * 2.5}>
           <CarbonyxWorld width={width} height={height} riftProgress={rift} nibSpireTiltDeg={tilt} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            {/* Background & Midground Escaping Outward */}
-            <BoneStickman x={width * 0.24 - runDist * 0.7} y={floorY - 12} scale={s * 0.45} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
-            <BoneStickman x={width * 0.76 + runDist * 0.7} y={floorY - 12} scale={s * 0.45} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} />
-            {/* Foreground Citizen Stumbling, Falling & Scrambling Up! */}
-            <BoneStickman x={width * 0.78 + runDist * 0.45} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
-            {/* #05 Shielding Center */}
+            <BoneStickman x={width * 0.22 - runDist} y={floorY - 10} scale={s * 0.48} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
+            <BoneStickman x={width * 0.78 + runDist * 0.55} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
             <BoneStickman x={width * 0.46} y={floorY} scale={s * 0.88} pose="shield" eyeMode="hollow-ring" />
           </svg>
         </CameraRig>
@@ -111,24 +107,36 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Shots 13-15 (930-1260): ECU Snap -> Energy Source Beams (Nib-Spire + Dust + Wrist) -> Low-Hero Warrior Suit + Aura
+  // Shots 13-15 (930-1260): ECU Snap Shockwave -> Smooth 30-frame Suit Assembly -> Low-Hero Warrior Landing + Aura
   if (frame < 1260) {
     const isECU = frame < 990;
-    const transformed = frame >= 1030;
-    const flash = frame >= 1026 && frame <= 1034;
+    const assembling = frame >= 990 && frame < 1035;
+    const transformed = frame >= 1035;
+    const flash = frame >= 1031 && frame <= 1038;
+    const shockR = frame >= 952 ? (frame - 952) * 16 : 0;
+    const impactR = transformed ? ((frame - 1035) * 18) : 0;
+
     return (
       <AbsoluteFill>
         <Audio src={staticFile('audio/ep01_cinema_sfx.wav')} />
-        <CameraRig zoom={isECU ? 1.85 : transformed ? 1.42 : 1.28} shake={transformed && frame < 1140 ? 0.65 : 0.12}>
+        <CameraRig zoom={isECU ? 1.82 : transformed ? 1.44 : 1.28} shake={transformed && frame < 1140 ? 0.65 : 0.12}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={25} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            {/* Energy Source Beams pouring from Nib-Spire & Sky into #05's Snap & Chest Core */}
-            {frame >= 990 && frame < 1110 && (
-              <g opacity={0.85}>
-                <line x1={width * 0.5} y1={height * 0.48} x2={width * 0.5} y2={floorY - 220} stroke="#7CF3FF" strokeWidth={7} />
+            {/* Snap Fingertip Shockwave */}
+            {isECU && frame >= 952 && (
+              <circle cx={width * 0.5 + 85} cy={floorY - 295} r={shockR} fill="none" stroke="#7CF3FF" strokeWidth={6} opacity={Math.max(0, 1 - shockR / 420)} />
+            )}
+            {/* Energy Source Beams during Suit Assembly */}
+            {assembling && (
+              <g opacity={0.9}>
+                <line x1={width * 0.5} y1={height * 0.48} x2={width * 0.5} y2={floorY - 220} stroke="#7CF3FF" strokeWidth={8} />
                 <line x1={width * 0.15} y1={height * 0.25} x2={width * 0.5} y2={floorY - 220} stroke="#7CF3FF" strokeWidth={4} />
                 <line x1={width * 0.85} y1={height * 0.25} x2={width * 0.5} y2={floorY - 220} stroke="#7CF3FF" strokeWidth={4} />
               </g>
+            )}
+            {/* Landing Impact Shockwave */}
+            {transformed && impactR < 480 && (
+              <ellipse cx={width * 0.5} cy={floorY} rx={impactR} ry={impactR * 0.22} fill="none" stroke="#7CF3FF" strokeWidth={5} opacity={1 - impactR / 480} />
             )}
             <BoneStickman
               x={width * 0.5}
@@ -136,9 +144,9 @@ export const Episode01Carbonyx: React.FC = () => {
               scale={s * 0.92}
               pose={transformed ? 'landing' : 'snap'}
               eyeMode={transformed ? 'flare' : 'slit'}
-              warriorSuit={transformed}
+              warriorSuit={transformed || (assembling && frame > 1015)}
               guardianAura={transformed && frame >= 1110}
-              frictionIgnite={transformed}
+              frictionIgnite={assembling || transformed}
             />
           </svg>
         </CameraRig>
@@ -146,7 +154,7 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Shots 16-17 (1260-1545): Leap Up + Gravity Tether Grab + Outstretched Hand
+  // Shots 16-17 (1260-1545): Leap Up + Gravity Tether Grab + Outstretched Hand with Frozen Family
   if (frame < 1545) {
     const rushY = interpolate(frame, [1260, 1395], [floorY, height * 0.42], { extrapolateRight: 'clamp' });
     return (
@@ -156,14 +164,13 @@ export const Episode01Carbonyx: React.FC = () => {
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={30} nibSpirePowered={false} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             {frame >= 1395 && (
-              <g opacity={0.7}>
+              <g opacity={0.72}>
                 <BoneStickman x={width * 0.20} y={floorY} scale={s * 0.55} variant="father" pose="shield" stasisWireframe />
                 <BoneStickman x={width * 0.34} y={floorY} scale={s * 0.52} variant="mother" stasisWireframe flipX />
                 <BoneStickman x={width * 0.68} y={floorY} scale={s * 0.42} variant="brother" stasisWireframe flipX />
                 <BoneStickman x={width * 0.80} y={floorY} scale={s * 0.38} variant="sister" stasisWireframe flipX />
               </g>
             )}
-            
             {frame >= 1330 && <line x1={width * 0.5} y1={height * 0.16} x2={width * 0.5} y2={rushY - 120} stroke="#FF003C" strokeWidth={8} opacity={0.85} />}
             <BoneStickman x={width * 0.5} y={rushY} scale={s * 0.9} pose={frame >= 1330 ? 'pulled' : 'run'} eyeMode="hollow-ring" warriorSuit frictionIgnite />
           </svg>

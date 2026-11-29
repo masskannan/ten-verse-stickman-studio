@@ -51,6 +51,15 @@ for bed in cfg["ambientBeds"]:
     for i in range(i0, i1):
         mix[i] += samples[(i - i0) % len(samples)] * g
 
+duck_env = [1.0] * TOTAL
+for cue in cfg["cues"]:
+    if cue["gain"] >= 0.80:
+        c0 = int(cue["timeSec"] * SR)
+        c1 = min(TOTAL, c0 + int(0.45 * SR))
+        for k in range(c0, c1):
+            duck_env[k] = min(duck_env[k], 0.38)
+mix = [mix[i] * duck_env[i] for i in range(TOTAL)]
+
 for cue in cfg["cues"]:
     samples = get_samples(cue["sfx"])
     i0 = int(cue["timeSec"] * SR)

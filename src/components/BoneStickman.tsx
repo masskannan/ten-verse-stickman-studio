@@ -264,7 +264,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
       <path d={torsoPath} stroke={fillMode} strokeWidth={strokeW + 1} strokeLinecap="round" fill="none" />
 
       {warriorSuit && (
-        <g transform={`translate(${shX}, ${shY}) rotate(${torsoDeg})`}>
+        <g transform={`translate(${shX}, ${shY}) rotate(${-torsoDeg})`}>
           <polygon points="-40,-4 -10,-10 -12,16 -36,18" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
           <polygon points="40,-4 10,-10 12,16 36,18" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
           <polygon points="-24,2 24,2 14,38 -14,38" fill="#1C1E22" stroke="#7CF3FF" strokeWidth="2.4" />
