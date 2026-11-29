@@ -152,6 +152,40 @@ export const Episode01MaxLoop: React.FC = () => {
             return <circle key={i} cx={width * 0.48 + (rnd(i) - 0.5) * width * 0.45} cy={floorY - t * 6 * (0.6 + rnd(i + 5))} r={3 + rnd(i + 2) * 4} fill={CYAN} opacity={1 - t / 50} filter="url(#cglow)" />;
           })}
 
+          {/* Radial SpeedLines during Pod #2 Deflect */}
+          {frame >= 315 && frame < 375 && Array.from({ length: 24 }).map((_, i) => {
+            const ang = (i / 24) * Math.PI * 2;
+            const r0 = Math.min(width, height) * 0.24;
+            const r1 = Math.max(width, height) * 0.90;
+            return (
+              <line
+                key={i}
+                x1={width * 0.56 + Math.cos(ang) * r0}
+                y1={height * 0.48 + Math.sin(ang) * r0}
+                x2={width * 0.56 + Math.cos(ang) * r1}
+                y2={height * 0.48 + Math.sin(ang) * r1}
+                stroke="#FFFFFF"
+                strokeWidth={2.5}
+                opacity={0.35}
+              />
+            );
+          })}
+
+          {/* Motion Afterimage Trails during Smear-Platform Ascent */}
+          {frame >= 180 && frame < 345 && [6, 3].map((d, idx) => (
+            <g key={d} opacity={[0.16, 0.28][idx]}>
+              <BoneStickman
+                x={interpolate(frame - d, [60, 150, 345], [width * 0.66, width * 0.42, width * 0.56], CLAMP)}
+                y={interpolate(frame - d, [180, 260, 345], [floorY, height * 0.62, height * 0.52], CLAMP)}
+                scale={s * 0.88}
+                pose="run"
+                eyeMode="flare"
+                warriorSuit
+                frictionIgnite
+              />
+            </g>
+          ))}
+
           <g filter={warrior ? 'url(#cglow)' : undefined}>
             <BoneStickman
               x={heroX}
