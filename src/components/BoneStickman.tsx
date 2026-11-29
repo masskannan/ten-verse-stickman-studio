@@ -35,6 +35,7 @@ interface BoneStickmanProps {
   variant?: ActorVariant;
   flipX?: boolean;
   tripProgress?: number;
+  hasYellowBall?: boolean;
   scarfMood?: ScarfMood;
   holdingBall?: boolean;
 }
@@ -59,6 +60,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   variant = 'hero05',
   flipX = false,
   tripProgress = 0,
+  hasYellowBall = false,
   scarfMood,
   holdingBall = false,
 }) => {
