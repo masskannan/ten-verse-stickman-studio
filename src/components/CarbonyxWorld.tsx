@@ -9,6 +9,10 @@ interface CarbonyxWorldProps {
   lightningFlash?: boolean;
   quakeCrack?: boolean;
   sootIntensity?: number;
+  riftProgress?: number;
+  nibSpireTiltDeg?: number;
+  nibSpirePowered?: boolean;
+  warmInterior?: boolean;
 }
 
 export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
