@@ -1,0 +1,26 @@
+{
+  "episode": 1,
+  "fps": 30,
+  "totalFrames": 1800,
+  "shots": [
+    { "id": 1,  "start": 0,    "end": 15,   "cam": "ECU_SCRATCH",    "desc": "0.0-0.5s Blackout horizontal scratch" },
+    { "id": 2,  "start": 15,   "end": 105,  "cam": "WIDE_AERIAL",    "desc": "0.5-3.5s Kohl-Spire aerial, Dust-Vanes & Nib-Spire" },
+    { "id": 3,  "start": 105,  "end": 195,  "cam": "TRACKING_POD",   "desc": "3.5-6.5s Needle-Pod streaking on Tension-Ribbon" },
+    { "id": 4,  "start": 195,  "end": 300,  "cam": "TWO_SHOT_TAP",   "desc": "6.5-10.0s Two citizens Wrist-Tap #7CF3FF payment spark" },
+    { "id": 5,  "start": 300,  "end": 390,  "cam": "MEDIUM_HOME",    "desc": "10.0-13.0s Warm Friction-Lantern Slate-Cube family" },
+    { "id": 6,  "start": 390,  "end": 465,  "cam": "TWO_SHOT_CU",    "desc": "13.0-15.5s Mother walks in & two-finger forehead tap" },
+    { "id": 7,  "start": 465,  "end": 540,  "cam": "MEDIUM_PUCK",    "desc": "15.5-18.0s Father chest thud + Brother Echo-Puck 10cm silhouette" },
+    { "id": 8,  "start": 540,  "end": 600,  "cam": "LOW_SISTER",     "desc": "18.0-20.0s Sister on #05 shoulders looking at calm sky" },
+    { "id": 9,  "start": 600,  "end": 675,  "cam": "DUTCH_QUAKE",    "desc": "20.0-22.5s Sudden earthquake + #FF003C floor crack" },
+    { "id": 10, "start": 675,  "end": 750,  "cam": "CU_DUCK",        "desc": "22.5-25.0s Citizens duck & cover heads in terror" },
+    { "id": 11, "start": 750,  "end": 840,  "cam": "LOW_SKY_RIFT",   "desc": "25.0-28.0s Sky shatters + thunder + VOID-00 Rift + Nib-Spire tilts" },
+    { "id": 12, "start": 840,  "end": 930,  "cam": "WIDE_TRIP_RUN",  "desc": "28.0-31.0s Citizen trips over rubble, falls, scrambles up & runs; #05 shields family" },
+    { "id": 13, "start": 930,  "end": 990,  "cam": "ECU_SNAP",       "desc": "31.0-33.0s Extreme Close-Up: #05 eyes + snapping hand" },
+    { "id": 14, "start": 990,  "end": 1110, "cam": "LOW_ENERGY_SRC", "desc": "33.0-37.0s Nib-Spire + Dust + Wrist-Ring energy beams form Hybrid Warrior Suit" },
+    { "id": 15, "start": 1110, "end": 1260, "cam": "WIDE_IMPACT",    "desc": "37.0-42.0s Warrior Suit 3-point landing + Giant Guardian Aura" },
+    { "id": 16, "start": 1260, "end": 1395, "cam": "TRACK_UP_GRAB",  "desc": "42.0-46.5s Leap toward Rift + #FF003C Gravity Tether grabs legs" },
+    { "id": 17, "start": 1395, "end": 1545, "cam": "REVERSE_HAND",   "desc": "46.5-51.5s #05 outstretched hand reaching back toward frozen family" },
+    { "id": 18, "start": 1545, "end": 1785, "cam": "OVERHEAD_HOLE",  "desc": "51.5-59.5s Spiraling deeper into crimson-black Hole Vortex" },
+    { "id": 19, "start": 1785, "end": 1800, "cam": "BLACKOUT",       "desc": "59.5-60.0s Hard cut #000000 + Colossal Boom" }
+  ]
+}
