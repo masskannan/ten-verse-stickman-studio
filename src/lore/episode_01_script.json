@@ -1,0 +1,125 @@
+{
+  "episode": 1,
+  "title": "THE 10-VERSE — EPISODE 01: CARBONYX (THE DAY THE SKY UN-DREW)",
+  "leadHero": "#05 PENCIL STYLE",
+  "dimension": "DIM-01 CARBONYX",
+  "durationSec": 60.0,
+  "fps": 30,
+  "totalFrames": 1800,
+  "formats": {
+    "reels": { "width": 1080, "height": 1920 },
+    "youtube": { "width": 1920, "height": 1080 }
+  },
+  "beats": [
+    {
+      "id": "BEAT_01_BLACKOUT_SCRATCH",
+      "startSec": 0.0,
+      "endSec": 0.5,
+      "startFrame": 0,
+      "endFrame": 15,
+      "title": "BLACKOUT BRIDGE",
+      "visualAction": "Solid #000000 screen. A single razor-thin horizontal #F4F5F7 scratch slices left-to-right across the center.",
+      "soundDesign": "Sharp metallic SHING! + sub-bass drop.",
+      "camera": { "zoom": 1.0, "shake": 0.2 }
+    },
+    {
+      "id": "BEAT_02_VERTICAL_SPRINT_HOOK",
+      "startSec": 0.5,
+      "endSec": 5.0,
+      "startFrame": 15,
+      "endFrame": 150,
+      "title": "MID-ACTION HOOK",
+      "visualAction": "Smash-cut to #05 PENCIL STYLE sprinting vertically down a #1C1E22 monolith through diagonal Soot-Squalls. He snaps his fingers—glowing #7CF3FF Air-Glyph warning triangle flashes—leaps, and kicks a runaway Friction-Skimmer off-course before it hits a crowded Tension-Ribbon. Three-point superhero landing; charcoal dust bursts outward in a crisp geometric ring.",
+      "soundDesign": "Howling wind, electric CRACK-SNAP, heavy slate THOOM.",
+      "camera": { "zoom": 1.75, "shake": 0.45 }
+    },
+    {
+      "id": "BEAT_03_KOHL_SPIRE_TECH",
+      "startSec": 5.0,
+      "endSec": 12.0,
+      "startFrame": 150,
+      "endFrame": 360,
+      "title": "ADVANCED CITY & TECH SHOWCASE",
+      "visualAction": "Rapid pullback reveals Kohl-Spire. Hovering Nib-Spire pulses with #7CF3FF lightning. Supersonic Needle-Pods zip along black Tension-Ribbons leaving fading white trails. Workers strike giant Tuning-Staves, sending visible circular ripple-rings that snap raw rock into a sleek skyscraper. Two citizens tap wrists with a tiny blue spark to pay at a street Quartz-Broth stall.",
+      "soundDesign": "Deep Nib-Spire hum, crystalline tuning chimes, sleek magnetic whooshes, crisp wrist-tap ping.",
+      "camera": { "zoom": 1.0, "shake": 0.05 }
+    },
+    {
+      "id": "BEAT_04_FAMILY_DAILY_LIFE",
+      "startSec": 12.0,
+      "endSec": 25.0,
+      "startFrame": 360,
+      "endFrame": 750,
+      "title": "SILENT FAMILY & DAILY LIFE",
+      "visualAction": "Cut to cantilevered Slate-Cube home. #05 flips onto the balcony—his scarf snags on the door handle, yanking him backward comically; his scarf bristles in spiky annoyance until he frees it. Inside, Mother smiles (curved crescent eyes) and gives him her two-finger forehead tap; his jagged outline softens. Father gives a proud fist-to-chest thud beside a steaming Quartz-Broth bowl. Younger Brother zooms past on a mini-skimmer, tossing an Echo-Puck projecting a cheering silhouette. Younger Sister hugs #05 leg and taps his knee twice; he lifts her onto his shoulders looking out at the #F4F5F7 sky.",
+      "soundDesign": "Comic cloth-snag, gentle chime, warm Friction-Lantern crackle, playful bell-synth giggle.",
+      "camera": { "zoom": 1.55, "shake": 0.0 }
+    },
+    {
+      "id": "BEAT_05_SKY_UNDRAWS",
+      "startSec": 25.0,
+      "endSec": 31.0,
+      "startFrame": 750,
+      "endFrame": 930,
+      "title": "THE SKY UN-DRAWS",
+      "visualAction": "Suddenly the #F4F5F7 sky shatters like glass. A colossal #000000 rift bordered with #FF003C glitch-cracks rips open above the Nib-Spire. VOID-00 descends. Nib-Spire lightning dies; the 2km obelisk tilts and begins falling. Every citizen's eyes morph into hollow rings of terror.",
+      "soundDesign": "Deafening glass-shatter, terrifying low horn (BRAAAM), sudden vacuum silence.",
+      "camera": { "zoom": 1.15, "shake": 0.7 }
+    },
+    {
+      "id": "BEAT_06_WHITE_OUT_TRAGEDY",
+      "startSec": 31.0,
+      "endSec": 41.0,
+      "startFrame": 930,
+      "endFrame": 1230,
+      "title": "THE TRAGEDY",
+      "visualAction": "Blinding White-Out Wave sweeps Kohl-Spire. Buildings dissolve into drifting ash. On the balcony, Father raises his Resonance Hammer to shield them, Mother draws a desperate #7CF3FF interlocking-rings Family Air-Glyph while pulling the kids tight. The wave hits. In slow motion, all four freeze mid-embrace, turning into hollow, trembling wireframe Stasis-Silhouettes.",
+      "soundDesign": "Piercing static screech, shattering glass-chime freeze, heavy isolated heartbeat.",
+      "camera": { "zoom": 1.65, "shake": 0.35 }
+    },
+    {
+      "id": "BEAT_07_FRICTION_IGNITE_CLASH",
+      "startSec": 41.0,
+      "endSec": 48.0,
+      "startFrame": 1230,
+      "endFrame": 1440,
+      "title": "DESPERATE COUNTERATTACK",
+      "visualAction": "#05 eyes flare pure #FFFFFF. He triggers maximum Friction-Ignite—body erupts in heavy jagged charcoal strokes and #7CF3FF lightning. Hardening mid-air smear-lines into stepping-stone platforms, he rockets up through debris and unleashes a blinding 10-hit combo into VOID-00 chest. VOID-00 doesn't budge—catching #05 fist in one pitch-black palm and hurling him straight into a spinning crimson Multiverse Rift.",
+      "soundDesign": "Bass-boosted strikes, electrical overload roar, bone-rattling catch, dimensional tear whoosh.",
+      "camera": { "zoom": 1.45, "shake": 0.85 }
+    },
+    {
+      "id": "BEAT_08_MULTIVERSE_FALL",
+      "startSec": 48.0,
+      "endSec": 54.0,
+      "startFrame": 1440,
+      "endFrame": 1620,
+      "title": "MULTIVERSE FALL",
+      "visualAction": "#05 tumbles through a chaotic warp-tunnel flashing vivid colours (neon-pink, golden-ink, pixel-green—teasing Worlds #2 through #10) before shooting out of a sky-portal at terminal velocity.",
+      "soundDesign": "Swirling synth-warp, rising wind-scream.",
+      "camera": { "zoom": 1.38, "shake": 0.6 }
+    },
+    {
+      "id": "BEAT_09_COLOR_WORLD_CLIFFHANGER",
+      "startSec": 54.0,
+      "endSec": 59.5,
+      "startFrame": 1620,
+      "endFrame": 1785,
+      "title": "THE CLIFFHANGER",
+      "visualAction": "#05 crashes hard into a vibrant, lush, full-colour cityscape (World #2), skidding in a cloud of monochrome charcoal dust. Bruised and breathing hard, he pushes himself up—and freezes. Two feet away, weapon drawn and blazing with neon colour, stands another Stickman Hero staring straight down at him. Extreme split-screen close-up of both heroes' eyes locking.",
+      "soundDesign": "Massive crater BOOM, skidding gravel, dead silence, sharp weapon-draw SHING!",
+      "camera": { "zoom": 1.75, "shake": 0.4 }
+    },
+    {
+      "id": "BEAT_10_BLACKOUT_BOOM",
+      "startSec": 59.5,
+      "endSec": 60.0,
+      "startFrame": 1785,
+      "endFrame": 1800,
+      "title": "BLACKOUT + BOOM",
+      "visualAction": "Hard cut to #000000.",
+      "soundDesign": "Colossal cinematic BOOM with long reverb tail.",
+      "camera": { "zoom": 1.0, "shake": 0.0 }
+    }
+  ]
+}
