@@ -37,6 +37,7 @@ interface BoneStickmanProps {
   tripProgress?: number;
   scarfMood?: ScarfMood;
   holdingBall?: boolean;
+  hasYellowBall?: boolean;
 }
 
 const degToRad = (d: number) => (d * Math.PI) / 180;
@@ -61,6 +62,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   tripProgress = 0,
   scarfMood,
   holdingBall = false,
+  hasYellowBall = false,
 }) => {
   const frame = useCurrentFrame();
   const breath = stasisWireframe ? 0 : Math.sin(frame * 0.16) * 2.5;
@@ -322,7 +324,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
       <path d={rArmPath} stroke={fillMode} strokeWidth={strokeW - 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
 
       {/* Chekhov's Bright Yellow-Cyan Ball held by Kid */}
-      {holdingBall && (
+      {(holdingBall || hasYellowBall) && (
         <g transform={`translate(${lHandX}, ${lHandY})`}>
           <circle cx="0" cy="0" r="16" fill="#FFE600" stroke="#7CF3FF" strokeWidth="3" />
           <path d="M -10 -4 Q 0 -10 10 -4" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
