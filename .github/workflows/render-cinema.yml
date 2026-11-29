@@ -48,7 +48,17 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
-      - name: Download Telegram Input Clip (if provided) & Update Manifest
+      - name: TypeScript QA Check
+        run: npx tsc --noEmit
+
+      - name: Install CC0 SFX & Mix All Audio
+        run: |
+          python3 scripts/install_cc0_sfx.py
+          python3 scripts/mix_cc0_sfx.py
+          python3 scripts/mix_maxloop_sfx.py
+          python3 scripts/mix_arun60_sfx.py
+
+      - name: Download Telegram Input Clip OR Generate Starter Plates
         run: |
           mkdir -p public/clips out
           CLIP_URL="${{ inputs.clip_url }}"
@@ -81,16 +91,7 @@ PY
             npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_02.png --frame=1035
             npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_03.png --frame=1545
           fi
-
-      - name: TypeScript QA Check
-        run: npx tsc --noEmit
-
-      - name: Install CC0 SFX & Mix Audio
-        run: |
-          python3 scripts/install_cc0_sfx.py
           python3 scripts/mix_manifest_sfx.py
-          python3 scripts/mix_maxloop_sfx.py
-          python3 scripts/mix_arun60_sfx.py
 
       - name: Render Selected Composition
         run: |

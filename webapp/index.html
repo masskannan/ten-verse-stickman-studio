@@ -7,14 +7,15 @@
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
   body { margin:0; font-family: system-ui, sans-serif; background:#090B10; color:#F4F5F7; padding:18px; }
-  h1 { font-size:22px; margin:0 0 6px; letter-spacing:0.5px; }
+  h1 { font-size:22px; margin:0 0 6px; letter-spacing:0.5px; color:#7CF3FF; }
   p { color:#9AA1AC; font-size:13px; margin:0 0 16px; }
-  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:18px; }
+  .grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-bottom:16px; }
   .node { border:1px solid #262930; border-radius:12px; padding:12px; background:#111315; cursor:pointer; }
   .node.active { border-color:#7CF3FF; box-shadow:0 0 14px rgba(124,243,255,0.25); }
-  .node.locked { opacity:0.45; cursor:not-allowed; }
-  .tag { font-size:11px; color:#7CF3FF; font-weight:700; }
-  textarea { width:100%; box-sizing:border-box; background:#111315; color:#F4F5F7; border:1px solid #32363E; border-radius:10px; padding:12px; min-height:84px; margin-bottom:12px; }
+  .node.locked { opacity:0.42; cursor:not-allowed; }
+  .tag { font-size:11px; color:#7CF3FF; font-weight:700; margin-bottom:4px; }
+  select, textarea { width:100%; box-sizing:border-box; background:#111315; color:#F4F5F7; border:1px solid #32363E; border-radius:10px; padding:12px; margin-bottom:12px; font-size:14px; }
+  textarea { min-height:80px; }
   button { width:100%; background:#7CF3FF; color:#111315; font-weight:800; border:none; border-radius:10px; padding:14px; font-size:15px; cursor:pointer; }
 </style>
 </head>
@@ -27,13 +28,23 @@
     <div class="node locked"><div class="tag">DIM-03 · LOCKED</div><strong>WORLD #3</strong><br><small>Coming Soon</small></div>
     <div class="node locked"><div class="tag">DIM-04..10</div><strong>7 WORLDS</strong><br><small>Multiverse Rifts</small></div>
   </div>
-  <textarea id="cmd" placeholder="Enter scene command or clip preset for CARBONYX..."></textarea>
+  <select id="mode">
+    <option value="assembler">Auto-Cinema Clip Assembler (ReelAssembler)</option>
+    <option value="carbonyx60">Episode 01: CARBONYX (60s)</option>
+    <option value="arun60">Arun Stack Overflow Loop (60s)</option>
+    <option value="maxloop30">CARBONYX 30s Loop</option>
+  </select>
+  <textarea id="cmd" placeholder="Optional scene notes or prompt (or send a video/photo directly in Telegram chat)..."></textarea>
   <button onclick="sendJob()">LAUNCH CINEMA RENDER</button>
   <script>
     const tg = window.Telegram && window.Telegram.WebApp;
     if (tg) tg.expand();
     function sendJob() {
-      const payload = JSON.stringify({ dimension: 'DIM-01', mode: 'assembler', prompt: document.getElementById('cmd').value });
+      const payload = JSON.stringify({
+        dimension: 'DIM-01',
+        mode: document.getElementById('mode').value,
+        prompt: document.getElementById('cmd').value
+      });
       if (tg) tg.sendData(payload);
       else alert('Queued: ' + payload);
     }

@@ -13,7 +13,6 @@ export default {
     let clipType = 'image';
     let promptText = (msg.web_app_data && msg.web_app_data.data) || msg.caption || msg.text || '';
 
-    // Parse Mini App JSON or text command
     try {
       const parsed = JSON.parse(promptText);
       if (parsed.mode) mode = parsed.mode;
@@ -24,7 +23,6 @@ export default {
       else if (low.includes('maxloop')) mode = 'maxloop30';
     }
 
-    // If user sent a Video or Photo directly in Telegram, fetch its direct Telegram file URL
     const fileId =
       (msg.video && msg.video.file_id) ||
       (msg.document && msg.document.mime_type && msg.document.mime_type.startsWith('video/') && msg.document.file_id) ||
