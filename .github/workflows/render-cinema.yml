@@ -1,0 +1,58 @@
+name: Render THE 10-VERSE Episode 1
+
+on:
+  workflow_dispatch:
+    inputs:
+      format:
+        description: 'Render format (reels, youtube, both)'
+        required: true
+        default: 'reels'
+        type: choice
+        options:
+          - reels
+          - youtube
+          - both
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: TypeScript QA Check
+        run: npx tsc --noEmit
+
+      - name: Synthesize 60.0s Cinema SFX Audio
+        run: python3 scripts/synth_cinema_audio.py
+
+      - name: Render 9:16 Reels (1080x1920, 60.0s)
+        if: inputs.format == 'reels' || inputs.format == 'both'
+        run: npx remotion render src/index.ts TenVerseEp01Reels out/ep01_carbonyx_reels.mp4 --codec=h264 --crf=18
+
+      - name: Render 16:9 YouTube (1920x1080, 60.0s)
+        if: inputs.format == 'youtube' || inputs.format == 'both'
+        run: npx remotion render src/index.ts TenVerseEp01YouTube out/ep01_carbonyx_youtube.mp4 --codec=h264 --crf=18
+
+      - name: Upload Rendered Video Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ten-verse-ep01-carbonyx
+          path: out/*.mp4
+
+      - name: Send to Telegram (if secrets configured)
+        if: ${{ secrets.TELEGRAM_BOT_TOKEN != '' && secrets.TELEGRAM_CHAT_ID != '' }}
+        env:
+          TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          for f in out/*.mp4; do
+            curl -s -F "chat_id=$TG_CHAT" -F "video=@$f" -F "caption=THE 10-VERSE EP01: CARBONYX (60.0s)" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
+          done
