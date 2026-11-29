@@ -253,15 +253,15 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
         <CameraRig zoom={zoom}>
           <CarbonyxWorld width={width} height={height} warmInterior sootIntensity={0.25} />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            <BoneStickman x={width * 0.30} y={floorY} scale={s * 0.85} eyeMode="crescent" />
+            <BoneStickman x={width * 0.30} y={floorY} scale={s * 0.85} eyeMode={isMotherCU && frame < 432 ? "slit" : "crescent"} scarfMood={isMotherCU && frame < 432 ? "bristle" : "flow"} />
             {/* ForeheadTapRipple */}
             {isMotherCU && frame >= 432 && frame < 462 && (
               <circle cx={width * 0.30} cy={floorY - 195 * s * 0.85} r={(frame - 432) * 3} fill="none" stroke="#7CF3FF" strokeWidth={3} opacity={1 - (frame - 432) / 30} />
             )}
-            <BoneStickman x={isMotherCU ? motherX : width * 0.54} y={floorY} scale={s * 0.88} variant="mother" pose={isMotherCU ? (frame > 425 ? 'shield' : 'walk') : 'idle'} eyeMode="crescent" flipX />
+            <BoneStickman x={isMotherCU ? motherX : width * 0.54} y={floorY} scale={s * 0.88} variant="mother" pose={isMotherCU ? (frame > 425 ? 'foreheadTap' : 'walk') : 'idle'} eyeMode="crescent" flipX />
             {!isMotherCU && (
               <>
-                <BoneStickman x={width * 0.78} y={floorY} scale={s * 0.94} variant="father" eyeMode="crescent" flipX />
+                <BoneStickman x={width * 0.78} y={floorY} scale={s * 0.94} variant="father" pose={frame >= 320 && frame < 390 ? "chestThud" : "idle"} eyeMode="crescent" flipX />
                 <BoneStickman x={width * 0.14} y={floorY} scale={s * 0.58} variant="sister" eyeMode="crescent" />
                 <BoneStickman x={brotherX} y={floorY} scale={s * 0.65} variant="brother" pose="run" eyeMode="twin-sparks" flipX />
                 {/* Echo-Puck 10cm Shadow-Puppet */}
@@ -296,7 +296,7 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <BoneStickman x={width * 0.22 - runDist} y={floorY - 10} scale={s * 0.48} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
             <BoneStickman x={width * 0.85 + runDist * 0.65} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
-            {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.24} scale={s * 0.68} variant="void00" eyeMode="slit" />}
+            {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.34} scale={s * 1.45} variant="void00" eyeMode="slit" />}
             {/* HuddledFamily */}
             {frame >= 750 && (
               <g opacity={0.85}>
@@ -379,7 +379,7 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
   if (frame < 1545) {
     const yAt = (f: number) => interpolate(f, [1260, 1395], [floorY, height * 0.49], CLAMP);
     const rushY = yAt(frame);
-    const pose = frame >= 1330 ? 'pulled' : 'run';
+    const pose = frame >= 1330 ? 'pulled' : frame >= 1290 ? 'punchCombo' : 'run';
     return (
       <AbsoluteFill>
         <CameraRig zoom={frame >= 1395 ? 1.14 : 1.18} tiltDeg={-5} shake={0.55}>
