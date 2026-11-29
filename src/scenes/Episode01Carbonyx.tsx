@@ -11,7 +11,6 @@ export const Episode01Carbonyx: React.FC = () => {
   const floorY = height * 0.78;
   const heroScale = isReels ? 3.5 : 2.3;
 
-  // Beat 1: 0.0-0.5s (0-15) Blackout Scratch
   if (frame < 15) {
     const scratchW = interpolate(frame, [2, 13], [0, width], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
     return (
@@ -24,7 +23,6 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Beat 8: 59.5-60.0s (1785-1800) Blackout + Boom
   if (frame >= 1785) {
     return (
       <AbsoluteFill style={{ backgroundColor: '#000000' }}>
@@ -54,7 +52,7 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Beat 3: 10.0-20.0s (300-600) Warm Family Moment (Normal #05)
+  // Beat 3: 10.0-20.0s (300-600) Warm Family Moment
   if (frame < 600) {
     const brotherX = interpolate(frame, [470, 580], [width * 0.92, width * 0.72], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
     return (
@@ -74,39 +72,34 @@ export const Episode01Carbonyx: React.FC = () => {
     );
   }
 
-  // Beat 4: 20.0-31.0s (600-930) Earthquake, Thunder & Crowd Panic Running
+  // Beat 4: 20.0-31.0s (600-930) Natural Earthquake Reaction: 20-23s Duck & Cover -> 23-31s Multi-Depth Escape Outward
   if (frame < 930) {
     const rift = interpolate(frame, [660, 760], [0.1, 1.0], { extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
     const tilt = interpolate(frame, [720, 930], [0, 22], { extrapolateLeft: 'clamp' });
     const flash = (frame >= 660 && frame <= 665) || (frame >= 765 && frame <= 770) || (frame >= 855 && frame <= 860);
-    const runOffset = (frame - 600) * 14;
+    const isDuckPhase = frame < 690;
+    const escapeDist = isDuckPhase ? 0 : (frame - 690) * 8.5;
+
     return (
       <AbsoluteFill>
         <Audio src={staticFile('audio/ep01_cinema_sfx.wav')} />
         <CameraRig zoom={1.12} shake={0.75} tiltDeg={Math.sin(frame * 0.8) * 2.5}>
           <CarbonyxWorld width={width} height={height} riftProgress={rift} nibSpireTiltDeg={tilt} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            {/* Panicking Crowd Running */}
-            {[0.15, 0.42, 0.68, 0.88].map((px, i) => (
-              <StickmanActor
-                key={i}
-                x={((width * px - runOffset * (i % 2 === 0 ? 1 : -1)) % (width + 200) + (width + 200)) % (width + 200) - 100}
-                y={floorY}
-                scale={heroScale * 0.62}
-                variant="citizen"
-                pose="panicRun"
-                eyeMode="hollow-ring"
-                flipX={i % 2 === 0}
-              />
-            ))}
-            <StickmanActor x={width * 0.5} y={floorY} scale={heroScale * 0.85} eyeMode="hollow-ring" scarfMode="spiky" />
+            {/* Background & Midground Citizens escaping cleanly OUTWARD (left & right) without overlapping #05 */}
+            <StickmanActor x={width * 0.25 - escapeDist * 0.7} y={floorY - 12} scale={heroScale * 0.45} variant="citizen" pose={isDuckPhase ? 'duck' : 'panicRun'} flipX />
+            <StickmanActor x={width * 0.75 + escapeDist * 0.7} y={floorY - 12} scale={heroScale * 0.45} variant="citizen" pose={isDuckPhase ? 'duck' : 'panicRun'} />
+            <StickmanActor x={width * 0.16 - escapeDist} y={floorY} scale={heroScale * 0.64} variant="citizen" pose={isDuckPhase ? 'duck' : 'panicRun'} flipX />
+            <StickmanActor x={width * 0.84 + escapeDist} y={floorY} scale={heroScale * 0.64} variant="citizen" pose={isDuckPhase ? 'duck' : 'panicRun'} />
+            {/* #05 in center foreground standing firm */}
+            <StickmanActor x={width * 0.5} y={floorY} scale={heroScale * 0.88} eyeMode="hollow-ring" scarfMode="spiky" />
           </svg>
         </CameraRig>
       </AbsoluteFill>
     );
   }
 
-  // Beat 5: 31.0-42.0s (930-1260) THE SNAP -> Hybrid Tamil Warrior Power Suit
+  // Beat 5: 31.0-42.0s (930-1260) THE SNAP -> Concept 1+2+3 Hybrid Tamil Warrior Suit + Guardian Aura
   if (frame < 1260) {
     const transformed = frame >= 954;
     const flash = frame >= 950 && frame <= 958;
@@ -114,12 +107,10 @@ export const Episode01Carbonyx: React.FC = () => {
     return (
       <AbsoluteFill>
         <Audio src={staticFile('audio/ep01_cinema_sfx.wav')} />
-        <CameraRig zoom={transformed ? 1.52 : 1.32} shake={transformed && frame < 995 ? 0.65 : 0.15}>
+        <CameraRig zoom={transformed ? 1.48 : 1.32} shake={transformed && frame < 995 ? 0.65 : 0.15}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={25} nibSpirePowered={false} lightningFlash={flash} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            {!transformed && (
-              <circle cx={width * 0.5} cy={floorY - 260} r={vortexR} fill="none" stroke="#7CF3FF" strokeWidth={5} />
-            )}
+            {!transformed && <circle cx={width * 0.5} cy={floorY - 260} r={vortexR} fill="none" stroke="#7CF3FF" strokeWidth={5} />}
             <StickmanActor
               x={width * 0.5}
               y={floorY}
@@ -127,6 +118,7 @@ export const Episode01Carbonyx: React.FC = () => {
               pose={transformed ? 'landing' : 'snap'}
               eyeMode={transformed ? 'flare' : 'slit'}
               warriorSuit={transformed}
+              guardianAura={transformed && frame < 1140}
               frictionIgnite={transformed}
             />
           </svg>
@@ -144,26 +136,15 @@ export const Episode01Carbonyx: React.FC = () => {
         <CameraRig zoom={1.26} tiltDeg={-5} shake={0.55}>
           <CarbonyxWorld width={width} height={height} riftProgress={1} nibSpireTiltDeg={30} nibSpirePowered={false} quakeCrack />
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-            {/* Gravity Suction Beams from Hole */}
-            {frame > 1365 && (
-              <line x1={width * 0.5} y1={height * 0.16} x2={width * 0.5} y2={rushY - 120} stroke="#FF003C" strokeWidth={8} opacity={0.8} />
-            )}
-            <StickmanActor
-              x={width * 0.5}
-              y={rushY}
-              scale={heroScale * 0.9}
-              pose={frame > 1365 ? 'pulled' : 'sprint'}
-              eyeMode="hollow-ring"
-              warriorSuit
-              frictionIgnite
-            />
+            {frame > 1365 && <line x1={width * 0.5} y1={height * 0.16} x2={width * 0.5} y2={rushY - 120} stroke="#FF003C" strokeWidth={8} opacity={0.85} />}
+            <StickmanActor x={width * 0.5} y={rushY} scale={heroScale * 0.9} pose={frame > 1365 ? 'pulled' : 'sprint'} eyeMode="hollow-ring" warriorSuit frictionIgnite />
           </svg>
         </CameraRig>
       </AbsoluteFill>
     );
   }
 
-  // Beat 7: 51.0-59.5s (1530-1785) Endless Pull Into The Hole (Outstretched Hand Cliffhanger)
+  // Beat 7: 51.0-59.5s (1530-1785) Endless Pull Into The Hole
   const sinkScale = interpolate(frame, [1530, 1785], [heroScale * 0.95, heroScale * 0.35]);
   const sinkY = interpolate(frame, [1530, 1785], [height * 0.68, height * 0.38]);
   return (
@@ -172,15 +153,7 @@ export const Episode01Carbonyx: React.FC = () => {
       <CameraRig zoom={1.18} shake={0.4}>
         <CarbonyxWorld width={width} height={height} mode="holeVortex" />
         <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-          <StickmanActor
-            x={width * 0.5}
-            y={sinkY}
-            scale={sinkScale}
-            pose="pulled"
-            eyeMode="hollow-ring"
-            warriorSuit
-            frictionIgnite
-          />
+          <StickmanActor x={width * 0.5} y={sinkY} scale={sinkScale} pose="pulled" eyeMode="hollow-ring" warriorSuit frictionIgnite />
         </svg>
       </CameraRig>
     </AbsoluteFill>

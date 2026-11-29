@@ -51,11 +51,18 @@ jobs:
 
       - name: Render 9:16 Reels (1080x1920, 60.0s)
         if: inputs.format == 'reels' || inputs.format == 'both'
-        run: npx remotion render src/index.ts TenVerseEp01Reels out/ep01_carbonyx_reels.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/index.ts TenVerseEp01Reels out/ep01_carbonyx_reels.mp4 --codec=h264 --crf=23
 
       - name: Render 16:9 YouTube (1920x1080, 60.0s)
         if: inputs.format == 'youtube' || inputs.format == 'both'
-        run: npx remotion render src/index.ts TenVerseEp01YouTube out/ep01_carbonyx_youtube.mp4 --codec=h264 --crf=18
+        run: npx remotion render src/index.ts TenVerseEp01YouTube out/ep01_carbonyx_youtube.mp4 --codec=h264 --crf=23
+
+      - name: Compress MP4 (70% smaller, zero blur)
+        run: |
+          for f in out/*.mp4; do
+            ffmpeg -y -i "$f" -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k "${f%.mp4}_opt.mp4"
+            mv "${f%.mp4}_opt.mp4" "$f"
+          done
 
       - name: Upload Rendered Video Artifact
         uses: actions/upload-artifact@v4

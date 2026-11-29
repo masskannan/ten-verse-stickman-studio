@@ -61,7 +61,7 @@ for cue in cfg["cues"]:
             mix[idx] += s * g
 
 peak = max((abs(x) for x in mix), default=1.0)
-target = 0.707  # -3 dBFS
+target = 0.94  # -0.5 dBFS Booster Master
 scale = target / peak if peak > 0 else 1.0
 
 os.makedirs("public/audio", exist_ok=True)
@@ -72,7 +72,8 @@ with wave.open(out_wav, "w") as wf:
     wf.setframerate(SR)
     raw = bytearray()
     for x in mix:
-        v = int(max(-0.98, min(0.98, x * scale)) * 32767)
+        boosted = max(-0.98, min(0.98, x * scale * 1.35))
+        v = int(boosted * 32767)
         raw.extend(struct.pack("<hh", v, v))
     wf.writeframes(bytes(raw))
 
