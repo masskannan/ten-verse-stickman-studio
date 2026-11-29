@@ -44,14 +44,14 @@ jobs:
       - name: Install & Mix 3-Layer CC0 SFX
         run: |
           python3 scripts/install_cc0_sfx.py
-          python3 scripts/mix_cc0_sfx.py
+          python3 scripts/mix_cc0_sfx.py && python3 scripts/mix_loop45_sfx.py
 
       - name: Prepare Output Directory
         run: mkdir -p out
 
       - name: Render 9:16 Reels (1080x1920, 60.0s)
         if: inputs.format == 'reels' || inputs.format == 'both'
-        run: npx remotion render src/index.ts TenVerseEp01Reels out/ep01_carbonyx_reels.mp4 --codec=h264 --crf=23
+        run: npx remotion render src/index.ts TenVerseEp01Loop45 out/ep01_carbonyx_loop45.mp4 --codec=h264 --crf=23
 
       - name: Render 16:9 YouTube (1920x1080, 60.0s)
         if: inputs.format == 'youtube' || inputs.format == 'both'
