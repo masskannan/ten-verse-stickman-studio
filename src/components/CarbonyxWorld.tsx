@@ -8,9 +8,11 @@ interface CarbonyxWorldProps {
   nibSpireTiltDeg?: number;
   nibSpirePowered?: boolean;
   riftProgress?: number;
-  whiteOutWave?: number;
+  lightningFlash?: boolean;
+  warmInterior?: boolean;
+  quakeCrack?: boolean;
   sootIntensity?: number;
-  worldMode?: 'carbonyx' | 'warp' | 'world2';
+  mode?: 'carbonyx' | 'holeVortex';
 }
 
 export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
@@ -19,61 +21,43 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
   nibSpireTiltDeg = 0,
   nibSpirePowered = true,
   riftProgress = 0,
-  whiteOutWave = 0,
+  lightningFlash = false,
+  warmInterior = false,
+  quakeCrack = false,
   sootIntensity = 1,
-  worldMode = 'carbonyx',
+  mode = 'carbonyx',
 }) => {
   const frame = useCurrentFrame();
   const vaneAngle = (frame * 6) % 360;
 
-  if (worldMode === 'warp') {
-    const colors = ['#FF007F', '#FFD166', '#06D6A0', '#118AB2', '#9B5DE5'];
-    return (
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-        <rect width={width} height={height} fill="#05050A" />
-        {Array.from({ length: 14 }).map((_, i) => {
-          const r = ((frame * 26 + i * 95) % (Math.max(width, height) * 0.9)) + 30;
-          return (
-            <circle
-              key={i}
-              cx={width / 2}
-              cy={height / 2}
-              r={r}
-              fill="none"
-              stroke={colors[i % colors.length]}
-              strokeWidth={8}
-              opacity={0.78}
-            />
-          );
-        })}
-      </svg>
-    );
-  }
-
-  if (worldMode === 'world2') {
+  if (mode === 'holeVortex') {
     return (
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <defs>
-          <linearGradient id="w2sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1A0B3B" />
-            <stop offset="55%" stopColor="#FF007F" />
-            <stop offset="100%" stopColor="#FFD166" />
-          </linearGradient>
+          <radialGradient id="holeGrad" cx="50%" cy="35%" r="65%">
+            <stop offset="0%" stopColor="#000000" />
+            <stop offset="45%" stopColor="#260318" />
+            <stop offset="78%" stopColor="#FF003C" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#111315" />
+          </radialGradient>
         </defs>
-        <rect width={width} height={height} fill="url(#w2sky)" />
-        <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill="#140826" />
-        {[0.08, 0.25, 0.52, 0.74, 0.88].map((px, idx) => (
-          <rect
-            key={idx}
-            x={width * px}
-            y={height * (0.28 + (idx % 3) * 0.08)}
-            width={width * 0.14}
-            height={height * 0.52}
-            fill="#24124D"
-            stroke="#00F5D4"
-            strokeWidth={3}
-          />
-        ))}
+        <rect width={width} height={height} fill="url(#holeGrad)" />
+        {Array.from({ length: 12 }).map((_, i) => {
+          const r = 680 - ((frame * 24 + i * 55) % 660);
+          return (
+            <ellipse
+              key={i}
+              cx={width * 0.5}
+              cy={height * 0.34}
+              rx={r * 0.85}
+              ry={r * 0.35}
+              fill="none"
+              stroke={i % 2 === 0 ? '#FF003C' : '#7CF3FF'}
+              strokeWidth={4}
+              opacity={0.55}
+            />
+          );
+        })}
       </svg>
     );
   }
@@ -82,13 +66,18 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <defs>
         <linearGradient id="albaSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={CARBONYX_PALETTE.skyZenithMist.hex} />
-          <stop offset="55%" stopColor={CARBONYX_PALETTE.skyMidAtmosphere.hex} />
+          <stop offset="0%" stopColor={lightningFlash ? '#FFFFFF' : warmInterior ? '#F6EFE2' : CARBONYX_PALETTE.skyZenithMist.hex} />
+          <stop offset="55%" stopColor={lightningFlash ? '#BCEFFF' : warmInterior ? '#E5DDD0' : CARBONYX_PALETTE.skyMidAtmosphere.hex} />
           <stop offset="100%" stopColor={CARBONYX_PALETTE.skyHorizonCarbonHaze.hex} />
         </linearGradient>
+        <radialGradient id="lanternGlow" cx="50%" cy="55%" r="55%">
+          <stop offset="0%" stopColor="#FFF4D6" stopOpacity="0.55" />
+          <stop offset="100%" stopColor="#FFF4D6" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
       <rect width={width} height={height} fill="url(#albaSky)" />
+      {warmInterior && <rect width={width} height={height} fill="url(#lanternGlow)" />}
 
       {/* Great Charcoal Aqueducts */}
       {[0.65, 0.75, 0.85].map((scale, i) => (
@@ -120,7 +109,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         )}
       </g>
 
-      {/* Kohl-Spire Brutalist Monoliths + Cantilevered Slate-Cubes + Dust-Vanes */}
+      {/* Monoliths + Cantilevered Slate-Cubes + Dust-Vanes */}
       {[
         { x: 0.02, w: 0.16, h: 0.52 },
         { x: 0.19, w: 0.14, h: 0.44 },
@@ -140,7 +129,6 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               stroke={CARBONYX_PALETTE.skyZenithMist.hex}
               strokeWidth={2}
             />
-            {/* Cantilevered Slate-Cube + Friction-Lantern window */}
             <rect
               x={width * (b.x + (idx % 2 === 0 ? b.w * 0.55 : -0.05))}
               y={topY + height * 0.12}
@@ -155,10 +143,9 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               y={topY + height * 0.135}
               width={width * 0.04}
               height={height * 0.025}
-              fill="#F4F5F7"
-              opacity={0.85}
+              fill={warmInterior ? '#FFE8B3' : '#F4F5F7'}
+              opacity={0.9}
             />
-            {/* Spinning Rooftop Dust-Vane */}
             <line x1={cx} y1={topY} x2={cx} y2={topY - 26} stroke="#F4F5F7" strokeWidth={2} />
             <g transform={`translate(${cx}, ${topY - 26}) rotate(${vaneAngle + idx * 45})`}>
               <line x1="-18" y1="0" x2="18" y2="0" stroke="#7CF3FF" strokeWidth={2.5} />
@@ -168,47 +155,50 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         );
       })}
 
-      {/* Wind-Harp Bridges & Tension-Ribbons */}
-      <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />
-      <line x1={0} y1={height * 0.72} x2={width} y2={height * 0.74} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={6} />
+      {/* Thunder Forked Lightning */}
+      {lightningFlash && (
+        <path
+          d={`M ${width * 0.35} 0 L ${width * 0.42} ${height * 0.18} L ${width * 0.37} ${height * 0.22} L ${width * 0.48} ${height * 0.48}`}
+          stroke="#7CF3FF"
+          strokeWidth={7}
+          fill="none"
+        />
+      )}
 
-      {/* Basalt Carbon Floor */}
+      {/* Tension-Ribbons */}
+      <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />
+
+      {/* Basalt Carbon Floor + Quake Cracks */}
       <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill={CARBONYX_PALETTE.groundBasaltCarbonFloor.hex} />
       <line x1={0} y1={height * 0.78} x2={width} y2={height * 0.78} stroke={CARBONYX_PALETTE.skyZenithMist.hex} strokeWidth={2.5} />
+      {quakeCrack && (
+        <path
+          d={`M ${width * 0.42} ${height * 0.78} L ${width * 0.48} ${height * 0.85} L ${width * 0.44} ${height * 0.92} L ${width * 0.54} ${height}`}
+          stroke="#FF003C"
+          strokeWidth={5}
+          fill="none"
+        />
+      )}
 
-      {/* Diagonal Soot-Squalls */}
+      {/* Soot-Squalls */}
       {sootIntensity > 0 &&
         Array.from({ length: 18 }).map((_, i) => {
           const sx = ((i * 137 + frame * 26) % (width + 200)) - 100;
           const sy = ((i * 211 + frame * 18) % (height + 200)) - 100;
-          return (
-            <line
-              key={i}
-              x1={sx}
-              y1={sy}
-              x2={sx - 75}
-              y2={sy + 110}
-              stroke="#1C1E22"
-              strokeWidth={1.6}
-              opacity={0.22 * sootIntensity}
-            />
-          );
+          return <line key={i} x1={sx} y1={sy} x2={sx - 75} y2={sy + 110} stroke="#1C1E22" strokeWidth={1.6} opacity={0.22 * sootIntensity} />;
         })}
 
+      {/* VOID-00 Rift Hole */}
       {riftProgress > 0 && (
         <ellipse
           cx={width * 0.5}
           cy={height * 0.16}
-          rx={width * 0.38 * riftProgress}
-          ry={height * 0.09 * riftProgress}
+          rx={width * 0.4 * riftProgress}
+          ry={height * 0.1 * riftProgress}
           fill="#000000"
           stroke="#FF003C"
-          strokeWidth={7}
+          strokeWidth={8}
         />
-      )}
-
-      {whiteOutWave > 0 && (
-        <rect width={width} height={height} fill="#FFFFFF" opacity={Math.min(0.88, whiteOutWave)} />
       )}
     </svg>
   );

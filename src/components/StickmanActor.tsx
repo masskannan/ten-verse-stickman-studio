@@ -4,15 +4,16 @@ import { CARBONYX_PALETTE } from '../lore/world_01_carbonyx';
 
 export type EyeMode = 'crescent' | 'slit' | 'twin-sparks' | 'hollow-ring' | 'flare';
 export type ScarfMode = 'flowing' | 'spiky' | 'drooping';
-export type ActorVariant = 'hero05' | 'father' | 'mother' | 'brother' | 'sister' | 'citizen' | 'void00' | 'world2hero';
+export type ActorVariant = 'hero05' | 'father' | 'mother' | 'brother' | 'sister' | 'citizen' | 'void00';
 
 interface StickmanActorProps {
   x: number;
   y: number;
   scale?: number;
-  pose?: 'idle' | 'sprint' | 'landing' | 'snag' | 'punch' | 'shield' | 'tumble' | 'weaponReady';
+  pose?: 'idle' | 'sprint' | 'landing' | 'snap' | 'pulled' | 'shield' | 'panicRun';
   eyeMode?: EyeMode;
   scarfMode?: ScarfMode;
+  warriorSuit?: boolean;
   frictionIgnite?: boolean;
   stasisWireframe?: boolean;
   smearTrails?: boolean;
@@ -27,6 +28,7 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
   pose = 'idle',
   eyeMode = 'slit',
   scarfMode = 'flowing',
+  warriorSuit = false,
   frictionIgnite = false,
   stasisWireframe = false,
   smearTrails = false,
@@ -35,29 +37,22 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
 }) => {
   const frame = useCurrentFrame();
   const breath = stasisWireframe ? 0 : Math.sin(frame * 0.16) * 2.5;
-  const wave = stasisWireframe ? 0 : Math.sin(frame * 0.35) * 10;
+  const wave = stasisWireframe ? 0 : Math.sin(frame * 0.38) * 11;
 
-  const core = variant === 'void00'
-    ? CARBONYX_PALETTE.void00CorruptionPitchBlack.hex
-    : variant === 'world2hero'
-    ? '#1B0B3B'
-    : CARBONYX_PALETTE.groundBasaltCarbonFloor.hex;
-
+  const core = variant === 'void00' ? '#000000' : CARBONYX_PALETTE.groundBasaltCarbonFloor.hex;
   const rim = stasisWireframe
     ? '#FFFFFF'
     : variant === 'void00'
-    ? CARBONYX_PALETTE.void00FractureGlitchCrimson.hex
-    : variant === 'world2hero'
-    ? '#00F5D4'
-    : frictionIgnite
-    ? CARBONYX_PALETTE.techRimElectrostaticIce.hex
+    ? '#FF003C'
+    : warriorSuit || frictionIgnite
+    ? '#7CF3FF'
     : CARBONYX_PALETTE.skyZenithMist.hex;
 
-  const strokeW = frictionIgnite ? 17 : variant === 'father' ? 15 : 11;
+  const strokeW = warriorSuit ? 15 : variant === 'father' ? 15 : 11;
   const fillMode = stasisWireframe ? 'none' : core;
 
   const renderEyes = () => {
-    const eyeColor = variant === 'void00' ? '#FF003C' : variant === 'world2hero' ? '#00F5D4' : '#FFFFFF';
+    const eyeColor = variant === 'void00' ? '#FF003C' : '#FFFFFF';
     if (eyeMode === 'crescent') {
       return (
         <>
@@ -99,8 +94,18 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
     );
   };
 
-  const renderScarf = () => {
-    if (variant !== 'hero05' && variant !== 'mother' && variant !== 'sister') return null;
+  const renderScarfOrCape = () => {
+    if (variant !== 'hero05' && variant !== 'mother' && variant !== 'citizen') return null;
+    if (warriorSuit) {
+      return (
+        <path
+          d={`M -10 -166 Q -85 ${-175 + wave} -155 ${-95 - wave} Q -110 ${-55 + wave * 0.6} -12 -140 Z`}
+          fill="#111315"
+          stroke="#7CF3FF"
+          strokeWidth="3"
+        />
+      );
+    }
     if (scarfMode === 'spiky') {
       return (
         <path
@@ -108,16 +113,6 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
           fill={stasisWireframe ? 'none' : '#1C1E22'}
           stroke={rim}
           strokeWidth="2.5"
-        />
-      );
-    }
-    if (scarfMode === 'drooping') {
-      return (
-        <path
-          d="M -6 -162 Q -24 -120 -18 -75 Q -8 -115 4 -158 Z"
-          fill={stasisWireframe ? 'none' : '#1C1E22'}
-          stroke={rim}
-          strokeWidth="2"
         />
       );
     }
@@ -132,16 +127,14 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
     );
   };
 
-  const stride = Math.sin(frame * 0.75) * 34;
-  const punchAlt = Math.sin(frame * 1.45) > 0;
-
+  const stride = Math.sin(frame * 0.85) * 36;
   let lArm = `M 0 ${-150 + breath} L -38 ${-105 + breath} L -22 ${-65 + breath}`;
   let rArm = `M 0 ${-150 + breath} L 40 ${-110 + breath} L 58 ${-70 + breath}`;
   let lLeg = 'M 0 -75 L -26 -35 L -32 0';
   let rLeg = 'M 0 -75 L 28 -35 L 34 0';
   let torso = `M 0 ${-168 + breath} L 0 -75`;
 
-  if (pose === 'sprint') {
+  if (pose === 'sprint' || pose === 'panicRun') {
     torso = 'M 16 -164 L -6 -75';
     lArm = `M 12 -150 L ${-30 - stride * 0.6} -122 L ${-52 - stride} -144`;
     rArm = `M 12 -150 L ${46 + stride * 0.6} -118 L ${72 + stride} -96`;
@@ -153,39 +146,26 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
     rArm = 'M 4 -116 L 44 -148 L 68 -135';
     lLeg = 'M 0 -55 L -38 -25 L -44 0';
     rLeg = 'M 0 -55 L 34 -18 L 48 0';
-  } else if (pose === 'punch') {
-    torso = 'M 18 -164 L -8 -75';
-    lArm = punchAlt ? 'M 14 -148 L 62 -158 L 108 -164' : 'M 14 -148 L -28 -126 L -12 -104';
-    rArm = punchAlt ? 'M 14 -148 L -26 -128 L -10 -106' : 'M 14 -148 L 64 -146 L 112 -142';
-    lLeg = 'M -8 -75 L -48 -38 L -56 0';
-    rLeg = 'M -8 -75 L 36 -30 L 44 0';
-  } else if (pose === 'snag') {
-    const yank = Math.sin(frame * 0.6) * 8;
-    torso = `M ${-22 + yank} -160 L 6 -75`;
-    lArm = `M ${-18 + yank} -146 L -54 -156 L -74 -140`;
-    rArm = `M ${-18 + yank} -146 L 24 -125 L 36 -95`;
-  } else if (pose === 'shield') {
+  } else if (pose === 'snap') {
     torso = 'M 0 -168 L 0 -75';
+    lArm = 'M 0 -150 L -34 -112 L -20 -78';
+    rArm = 'M 0 -150 L 38 -175 L 62 -208';
+  } else if (pose === 'pulled') {
+    torso = 'M -22 -148 L 22 -86';
+    lArm = 'M -16 -140 L -64 -176 L -102 -198';
+    rArm = 'M -16 -140 L -46 -110 L -74 -130';
+    lLeg = 'M 22 -86 L 56 -56 L 82 -26';
+    rLeg = 'M 22 -86 L 44 -36 L 68 -12';
+  } else if (pose === 'shield') {
     lArm = 'M 0 -150 L -32 -130 L -14 -105';
     rArm = 'M 0 -150 L 34 -185 L 54 -215';
-  } else if (pose === 'tumble') {
-    torso = 'M -24 -142 L 24 -105';
-    lArm = 'M -16 -136 L -52 -162 L -68 -135';
-    rArm = 'M -16 -136 L 26 -170 L 52 -150';
-    lLeg = 'M 24 -105 L 60 -132 L 74 -95';
-    rLeg = 'M 24 -105 L 48 -68 L 18 -48';
-  } else if (pose === 'weaponReady') {
-    lArm = `M 0 ${-150 + breath} L -36 -115 L -48 -85`;
-    rArm = `M 0 ${-150 + breath} L 46 -132 L 78 -150`;
   }
 
   return (
     <g transform={`translate(${x}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
       {smearTrails && (
-        <g opacity={0.42}>
+        <g opacity={0.4}>
           <path d={torso} stroke="#111315" strokeWidth={strokeW + 10} strokeLinecap="round" transform="translate(-38, -8)" />
-          <path d={rArm} stroke="#111315" strokeWidth={strokeW + 6} strokeLinecap="round" transform="translate(-44, -6)" fill="none" />
-          <path d={lLeg} stroke="#111315" strokeWidth={strokeW + 6} strokeLinecap="round" transform="translate(-32, -4)" fill="none" />
         </g>
       )}
 
@@ -196,7 +176,7 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
         </g>
       )}
 
-      {renderScarf()}
+      {renderScarfOrCape()}
 
       <path d={lLeg} stroke={rim} strokeWidth={strokeW + 3.5} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d={lLeg} stroke={fillMode} strokeWidth={strokeW} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -206,6 +186,15 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
 
       <path d={torso} stroke={rim} strokeWidth={strokeW + 4} strokeLinecap="round" fill="none" />
       <path d={torso} stroke={fillMode} strokeWidth={strokeW + 1} strokeLinecap="round" fill="none" />
+
+      {/* Hybrid Tamil Warrior Suit Armor Plates + Alba-Core Chest + Waist Sash */}
+      {warriorSuit && (
+        <g>
+          <polygon points="-32,-162 32,-162 18,-126 -18,-126" fill="#1C1E22" stroke="#7CF3FF" strokeWidth="2.8" />
+          <polygon points="0,-154 10,-142 0,-130 -10,-142" fill="#FFFFFF" stroke="#7CF3FF" strokeWidth="2" />
+          <rect x="-18" y="-88" width="36" height="12" rx="3" fill="#111315" stroke="#7CF3FF" strokeWidth="2.5" />
+        </g>
+      )}
 
       <path d={lArm} stroke={rim} strokeWidth={strokeW + 3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d={lArm} stroke={fillMode} strokeWidth={strokeW - 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
@@ -226,18 +215,12 @@ export const StickmanActor: React.FC<StickmanActorProps> = ({
         </g>
       )}
 
-      {variant === 'world2hero' && (
-        <line x1="78" y1="-150" x2="132" y2="-212" stroke="#00F5D4" strokeWidth="6" strokeLinecap="round" />
-      )}
+      <circle cx="0" cy={-200 + breath} r={variant === 'void00' ? 42 : 30} fill={fillMode} stroke={rim} strokeWidth={2.5} />
 
-      <circle
-        cx="0"
-        cy={-200 + breath}
-        r={variant === 'void00' ? 42 : 30}
-        fill={fillMode}
-        stroke={rim}
-        strokeWidth={2.5}
-      />
+      {/* Forehead Lightning Tilak on Hybrid Warrior Suit */}
+      {warriorSuit && (
+        <line x1="0" y1={-224 + breath} x2="0" y2={-211 + breath} stroke="#7CF3FF" strokeWidth="4" strokeLinecap="round" />
+      )}
 
       {variant === 'brother' && (
         <g>
