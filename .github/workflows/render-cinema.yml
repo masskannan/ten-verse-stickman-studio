@@ -22,16 +22,21 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
 
       - name: Install dependencies
         run: npm install --no-audit --no-fund
+
+      - name: Ensure Remotion Headless Browser
+        run: npx remotion browser ensure
 
       - name: TypeScript QA Check
         run: npx tsc --noEmit
 
       - name: Synthesize 60.0s Cinema SFX Audio
         run: python3 scripts/synth_cinema_audio.py
+
+      - name: Prepare Output Directory
+        run: mkdir -p out
 
       - name: Render 9:16 Reels (1080x1920, 60.0s)
         if: inputs.format == 'reels' || inputs.format == 'both'
