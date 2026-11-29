@@ -207,9 +207,31 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
     );
   }
 
-  // Shot 19 (1785-1800): Blackout + Boom
+  // Shot 19 (1785-1800): Blackout + 10-Dot Multiverse Outro (Dot #1 cracks, Dot #2 glows)
   if (frame >= 1785) {
-    return <AbsoluteFill style={{ backgroundColor: '#000000' }} />;
+    return (
+      <AbsoluteFill style={{ backgroundColor: '#000000' }}>
+        <svg width={width} height={height}>
+          {Array.from({ length: 10 }).map((_, i) => {
+            const dx = width * 0.14 + (i * width * 0.72) / 9;
+            const isW1 = i === 0;
+            const isW2 = i === 1;
+            return (
+              <circle
+                key={i}
+                cx={dx}
+                cy={height * 0.5}
+                r={isW2 ? 12 : 7}
+                fill={isW1 ? 'none' : isW2 ? '#FF3CAC' : '#FFFFFF'}
+                stroke={isW1 ? '#FF003C' : isW2 ? '#00F5D4' : '#FFFFFF'}
+                strokeWidth={isW1 || isW2 ? 3 : 1}
+                opacity={isW1 ? 0.5 : isW2 ? 1 : 0.35}
+              />
+            );
+          })}
+        </svg>
+      </AbsoluteFill>
+    );
   }
 
   // Shots 2-4 (15-300)
@@ -296,7 +318,7 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
           <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
             <BoneStickman x={width * 0.22 - runDist} y={floorY - 10} scale={s * 0.48} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'run' : 'idle'} flipX />
             <BoneStickman x={width * 0.85 + runDist * 0.65} y={floorY + 12} scale={s * 0.72} variant="citizen" pose={isDuck ? 'duck' : isEscape ? 'tripFall' : 'idle'} tripProgress={tripProg} eyeMode="hollow-ring" />
-            {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.34} scale={s * 1.45} variant="void00" eyeMode="slit" />}
+            {frame >= 780 && <BoneStickman x={width * 0.5} y={height * 0.46} scale={s * 1.15} variant="void00" eyeMode="slit" />}
             {/* HuddledFamily */}
             {frame >= 750 && (
               <g opacity={0.85}>
@@ -415,24 +437,73 @@ const Scene: React.FC<{ frame: number; width: number; height: number }> = ({ fra
     );
   }
 
-  // Shot 18 (1545-1785): Overhead Hole Vortex Pull
-  const sinkScale = interpolate(frame, [1545, 1785], [s * 0.95, s * 0.34]);
-  const sinkY = interpolate(frame, [1545, 1785], [height * 0.68, height * 0.38]);
-  const spin = Math.sin((frame - 1545) * 0.08) * 18;
+  // Shot 18A (1545-1650): High-Speed Multiverse Warp Tunnel
+  if (frame < 1650) {
+    const sinkScale = interpolate(frame, [1545, 1650], [s * 0.92, s * 0.42], CLAMP);
+    const sinkY = interpolate(frame, [1545, 1650], [height * 0.68, height * 0.42], CLAMP);
+    const spin = Math.sin((frame - 1545) * 0.12) * 16;
+    return (
+      <AbsoluteFill>
+        <CameraRig zoom={1.16} shake={0.45}>
+          <CarbonyxWorld width={width} height={height} mode="holeVortex" />
+          <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
+            <GlowDefs />
+            <VortexDust frame={frame} width={width} height={height} />
+            <g transform={`rotate(${spin} ${width * 0.5} ${sinkY - sinkScale * 60})`} filter="url(#cglow)">
+              <BoneStickman x={width * 0.5} y={sinkY} scale={sinkScale} pose="pulled" eyeMode="hollow-ring" warriorSuit frictionIgnite />
+            </g>
+          </svg>
+        </CameraRig>
+      </AbsoluteFill>
+    );
+  }
+
+  // Shot 18B (1650-1740): World #2 Full-Colour Crash Landing + New Neon Hero Face-Off
+  if (frame < 1740) {
+    const crashShake = frame < 1665 ? 1.1 : 0.08;
+    const zoom = interpolate(frame, [1650, 1740], [1.05, 1.24], CLAMP);
+    return (
+      <AbsoluteFill>
+        <CameraRig zoom={zoom} shake={crashShake}>
+          <CarbonyxWorld width={width} height={height} mode="world02" />
+          <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
+            <GlowDefs />
+            {/* #05 Bruised in Charcoal Crater */}
+            <BoneStickman x={width * 0.30} y={floorY} scale={s * 0.86} pose="landing" eyeMode="slit" warriorSuit />
+            {/* World #2 Neon Stickman Hero with Energy Blade (Cleanly spaced, no face overlap) */}
+            <g filter="url(#cglow)">
+              <BoneStickman x={width * 0.74} y={floorY} scale={s * 0.88} pose="shield" eyeMode="flare" flipX />
+              <line x1={width * 0.66} y1={floorY - 125 * s * 0.5} x2={width * 0.48} y2={floorY - 115 * s * 0.5} stroke="#00F5D4" strokeWidth={8} strokeLinecap="round" />
+              <line x1={width * 0.66} y1={floorY - 125 * s * 0.5} x2={width * 0.48} y2={floorY - 115 * s * 0.5} stroke="#FFFFFF" strokeWidth={3} strokeLinecap="round" />
+            </g>
+          </svg>
+        </CameraRig>
+      </AbsoluteFill>
+    );
+  }
+
+  // Shot 18C (1740-1785): Extreme Split-Screen Eye-Lock Cliffhanger
   return (
-    <AbsoluteFill>
-      <CameraRig zoom={1.18} shake={0.4}>
-        <CarbonyxWorld width={width} height={height} mode="holeVortex" />
-        <svg width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-          <GlowDefs />
-          <VortexDust frame={frame} width={width} height={height} />
-          {/* fadeToBlack */}
-          {frame >= 1745 && <rect width={width} height={height} fill="#000000" opacity={interpolate(frame, [1745, 1785], [0, 0.92], CLAMP)} />}
-          <g transform={`rotate(${spin} ${width * 0.5} ${sinkY - sinkScale * 60})`} filter="url(#cglow)">
-            <BoneStickman x={width * 0.5} y={sinkY} scale={sinkScale} pose="pulled" eyeMode="hollow-ring" warriorSuit frictionIgnite />
-          </g>
-        </svg>
-      </CameraRig>
+    <AbsoluteFill style={{ backgroundColor: '#000000' }}>
+      <svg width={width} height={height}>
+        <GlowDefs />
+        {/* Top Half: #05 Monochrome Eyes */}
+        <rect x={0} y={0} width={width} height={height * 0.49} fill="#111315" />
+        <g transform={`translate(${width * 0.5}, ${height * 0.245}) scale(4.2)`} filter="url(#cglow)">
+          <polygon points="-22,-6 -4,0 -18,6" fill="#FFFFFF" />
+          <polygon points="22,-6 4,0 18,6" fill="#FFFFFF" />
+          <line x1="-30" y1="0" x2="30" y2="0" stroke="#7CF3FF" strokeWidth="2" />
+        </g>
+        {/* Center Divider */}
+        <line x1={0} y1={height * 0.5} x2={width} y2={height * 0.5} stroke="#FFFFFF" strokeWidth={6} />
+        {/* Bottom Half: World #2 Hero Neon Eyes */}
+        <rect x={0} y={height * 0.51} width={width} height={height * 0.49} fill="#1B0426" />
+        <g transform={`translate(${width * 0.5}, ${height * 0.755}) scale(4.2)`} filter="url(#cglow)">
+          <polygon points="-22,-6 -4,0 -18,6" fill="#00F5D4" />
+          <polygon points="22,-6 4,0 18,6" fill="#00F5D4" />
+          <line x1="-30" y1="0" x2="30" y2="0" stroke="#FF3CAC" strokeWidth="2.5" />
+        </g>
+      </svg>
     </AbsoluteFill>
   );
 };

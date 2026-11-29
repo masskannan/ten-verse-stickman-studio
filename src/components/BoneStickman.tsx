@@ -160,16 +160,16 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     rShDeg = 44;
     rElDeg = 16;
   } else if (pose === 'pulled') {
-    torsoDeg = -32;
-    hipY = -88;
-    lHipDeg = 22 + Math.sin(frame * 0.4) * 14;
-    lKneeDeg = 42;
-    rHipDeg = 10 - Math.sin(frame * 0.4) * 14;
-    rKneeDeg = 28;
-    lShDeg = -145;
-    lElDeg = -165;
-    rShDeg = -125;
-    rElDeg = -148;
+    torsoDeg = -22;
+    hipY = -84;
+    lHipDeg = 28 + Math.sin(frame * 0.35) * 12;
+    lKneeDeg = 52;
+    rHipDeg = -12 - Math.sin(frame * 0.35) * 12;
+    rKneeDeg = 18;
+    lShDeg = 22;   // Reaching desperately down toward frozen family
+    lElDeg = 8;
+    rShDeg = -112; // Bracing against the vortex pull
+    rElDeg = -132;
   } else if (pose === 'shield') {
     torsoDeg = -6;
     lShDeg = -38;
@@ -271,6 +271,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
 
   return (
     <g transform={`translate(${x + glitchJitter}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
+      {!stasisWireframe && pose !== "pulled" && variant !== "void00" && <ellipse cx="0" cy="4" rx="42" ry="9" fill="#000000" opacity={0.28} />}
       {guardianAura && (
         <g opacity={0.32} transform={`translate(${shX}, 0)`}>
           <path d="M -90 -10 Q -95 -195 -45 -245 Q 0 -275 45 -245 Q 95 -195 90 -10" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
