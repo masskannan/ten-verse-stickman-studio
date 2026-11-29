@@ -24,6 +24,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
   worldMode = 'carbonyx',
 }) => {
   const frame = useCurrentFrame();
+  const vaneAngle = (frame * 6) % 360;
 
   if (worldMode === 'warp') {
     const colors = ['#FF007F', '#FFD166', '#06D6A0', '#118AB2', '#9B5DE5'];
@@ -31,7 +32,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <rect width={width} height={height} fill="#05050A" />
         {Array.from({ length: 14 }).map((_, i) => {
-          const r = ((frame * 24 + i * 95) % (Math.max(width, height) * 0.9)) + 30;
+          const r = ((frame * 26 + i * 95) % (Math.max(width, height) * 0.9)) + 30;
           return (
             <circle
               key={i}
@@ -41,7 +42,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               fill="none"
               stroke={colors[i % colors.length]}
               strokeWidth={8}
-              opacity={0.75}
+              opacity={0.78}
             />
           );
         })}
@@ -87,10 +88,9 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         </linearGradient>
       </defs>
 
-      {/* White-Dwarf Sky */}
       <rect width={width} height={height} fill="url(#albaSky)" />
 
-      {/* Great Charcoal Aqueducts (3 concentric arches) */}
+      {/* Great Charcoal Aqueducts */}
       {[0.65, 0.75, 0.85].map((scale, i) => (
         <path
           key={i}
@@ -98,7 +98,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
           fill="none"
           stroke={CARBONYX_PALETTE.buildingsMidSlateFacades.hex}
           strokeWidth={6}
-          opacity={0.6}
+          opacity={0.62}
         />
       ))}
 
@@ -120,30 +120,59 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         )}
       </g>
 
-      {/* Kohl-Spire Brutalist Monoliths with 2px Rim-Light */}
+      {/* Kohl-Spire Brutalist Monoliths + Cantilevered Slate-Cubes + Dust-Vanes */}
       {[
         { x: 0.02, w: 0.16, h: 0.52 },
         { x: 0.19, w: 0.14, h: 0.44 },
         { x: 0.67, w: 0.15, h: 0.46 },
         { x: 0.83, w: 0.16, h: 0.56 },
-      ].map((b, idx) => (
-        <rect
-          key={idx}
-          x={width * b.x}
-          y={height * (0.78 - b.h)}
-          width={width * b.w}
-          height={height * b.h}
-          fill={CARBONYX_PALETTE.buildingsPrimaryCharcoal.hex}
-          stroke={CARBONYX_PALETTE.skyZenithMist.hex}
-          strokeWidth={2}
-        />
-      ))}
+      ].map((b, idx) => {
+        const topY = height * (0.78 - b.h);
+        const cx = width * (b.x + b.w * 0.5);
+        return (
+          <g key={idx}>
+            <rect
+              x={width * b.x}
+              y={topY}
+              width={width * b.w}
+              height={height * b.h}
+              fill={CARBONYX_PALETTE.buildingsPrimaryCharcoal.hex}
+              stroke={CARBONYX_PALETTE.skyZenithMist.hex}
+              strokeWidth={2}
+            />
+            {/* Cantilevered Slate-Cube + Friction-Lantern window */}
+            <rect
+              x={width * (b.x + (idx % 2 === 0 ? b.w * 0.55 : -0.05))}
+              y={topY + height * 0.12}
+              width={width * 0.11}
+              height={height * 0.06}
+              fill={CARBONYX_PALETTE.buildingsMidSlateFacades.hex}
+              stroke={CARBONYX_PALETTE.skyZenithMist.hex}
+              strokeWidth={1.8}
+            />
+            <rect
+              x={width * (b.x + (idx % 2 === 0 ? b.w * 0.7 : -0.02))}
+              y={topY + height * 0.135}
+              width={width * 0.04}
+              height={height * 0.025}
+              fill="#F4F5F7"
+              opacity={0.85}
+            />
+            {/* Spinning Rooftop Dust-Vane */}
+            <line x1={cx} y1={topY} x2={cx} y2={topY - 26} stroke="#F4F5F7" strokeWidth={2} />
+            <g transform={`translate(${cx}, ${topY - 26}) rotate(${vaneAngle + idx * 45})`}>
+              <line x1="-18" y1="0" x2="18" y2="0" stroke="#7CF3FF" strokeWidth={2.5} />
+              <line x1="0" y1="-18" x2="0" y2="18" stroke="#F4F5F7" strokeWidth={2} />
+            </g>
+          </g>
+        );
+      })}
 
-      {/* Tension-Ribbons */}
+      {/* Wind-Harp Bridges & Tension-Ribbons */}
       <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />
       <line x1={0} y1={height * 0.72} x2={width} y2={height * 0.74} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={6} />
 
-      {/* Basalt Carbon Floor (~22% from bottom = 0.78 height) */}
+      {/* Basalt Carbon Floor */}
       <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill={CARBONYX_PALETTE.groundBasaltCarbonFloor.hex} />
       <line x1={0} y1={height * 0.78} x2={width} y2={height * 0.78} stroke={CARBONYX_PALETTE.skyZenithMist.hex} strokeWidth={2.5} />
 
@@ -166,22 +195,18 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
           );
         })}
 
-      {/* VOID-00 Glitch Crimson Rift */}
       {riftProgress > 0 && (
-        <g>
-          <ellipse
-            cx={width * 0.5}
-            cy={height * 0.16}
-            rx={width * 0.38 * riftProgress}
-            ry={height * 0.09 * riftProgress}
-            fill="#000000"
-            stroke="#FF003C"
-            strokeWidth={7}
-          />
-        </g>
+        <ellipse
+          cx={width * 0.5}
+          cy={height * 0.16}
+          rx={width * 0.38 * riftProgress}
+          ry={height * 0.09 * riftProgress}
+          fill="#000000"
+          stroke="#FF003C"
+          strokeWidth={7}
+        />
       )}
 
-      {/* White-Out Wave */}
       {whiteOutWave > 0 && (
         <rect width={width} height={height} fill="#FFFFFF" opacity={Math.min(0.88, whiteOutWave)} />
       )}
