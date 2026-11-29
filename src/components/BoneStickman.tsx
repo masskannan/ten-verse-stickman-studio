@@ -14,10 +14,12 @@ export type BonePose =
   | 'shield'
   | 'punchCombo'
   | 'foreheadTap'
-  | 'chestThud';
+  | 'chestThud'
+  | 'facepalm'
+  | 'wave';
 
 export type EyeMode = 'crescent' | 'slit' | 'twin-sparks' | 'hollow-ring' | 'flare';
-export type ActorVariant = 'hero05' | 'father' | 'mother' | 'brother' | 'sister' | 'citizen' | 'void00';
+export type ActorVariant = 'hero05' | 'father' | 'mother' | 'brother' | 'sister' | 'citizen' | 'kid' | 'void00';
 export type ScarfMood = 'flow' | 'bristle' | 'droop';
 
 interface BoneStickmanProps {
@@ -32,8 +34,9 @@ interface BoneStickmanProps {
   stasisWireframe?: boolean;
   variant?: ActorVariant;
   flipX?: boolean;
-  tripProgress?: number; // 0 -> 1 for stumble-fall-getup cycle
+  tripProgress?: number;
   scarfMood?: ScarfMood;
+  holdingBall?: boolean;
 }
 
 const degToRad = (d: number) => (d * Math.PI) / 180;
@@ -57,6 +60,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   flipX = false,
   tripProgress = 0,
   scarfMood,
+  holdingBall = false,
 }) => {
   const frame = useCurrentFrame();
   const breath = stasisWireframe ? 0 : Math.sin(frame * 0.16) * 2.5;
@@ -72,10 +76,9 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
         ? '#7CF3FF'
         : CARBONYX_PALETTE.skyZenithMist.hex;
 
-  const strokeW = warriorSuit ? 15 : frictionIgnite ? 14 : variant === 'father' ? 14 : 11;
+  const strokeW = warriorSuit ? 15 : frictionIgnite ? 14 : variant === 'kid' ? 10 : 11;
   const fillMode = stasisWireframe ? 'none' : core;
 
-  // Bone-hierarchy angles (degrees from downward vertical)
   let hipY = -78;
   let torsoDeg = 0;
   let lHipDeg = -14;
@@ -87,9 +90,9 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   let rShDeg = 24;
   let rElDeg = 8;
 
-  const runCycle = Math.sin(frame * 0.72);
+  const runCycle = Math.sin(frame * 0.78);
   const walkCycle = Math.sin(frame * 0.32);
-  const punchCycle = Math.sin(frame * 1.65);
+  const punchCycle = Math.sin(frame * 1.75);
 
   if (pose === 'walk') {
     torsoDeg = 5;
@@ -102,16 +105,16 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     rShDeg = walkCycle * 22;
     rElDeg = rShDeg + 16;
   } else if (pose === 'run') {
-    torsoDeg = 18;
-    hipY = -74 - Math.abs(runCycle) * 6;
-    lHipDeg = runCycle * 46;
-    lKneeDeg = lHipDeg - 42;
-    rHipDeg = -runCycle * 46;
-    rKneeDeg = rHipDeg - 42;
-    lShDeg = -runCycle * 44;
-    lElDeg = lShDeg + 55;
-    rShDeg = runCycle * 44;
-    rElDeg = rShDeg + 55;
+    torsoDeg = 22;
+    hipY = -72 - Math.abs(runCycle) * 7;
+    lHipDeg = runCycle * 48;
+    lKneeDeg = lHipDeg - 44;
+    rHipDeg = -runCycle * 48;
+    rKneeDeg = rHipDeg - 44;
+    lShDeg = -runCycle * 46;
+    lElDeg = lShDeg + 56;
+    rShDeg = runCycle * 46;
+    rElDeg = rShDeg + 56;
   } else if (pose === 'duck') {
     hipY = -56;
     torsoDeg = 28;
@@ -149,27 +152,27 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     rShDeg = 148;
     rElDeg = 172;
   } else if (pose === 'landing') {
-    hipY = -56;
-    torsoDeg = 22;
-    lHipDeg = -42;
+    hipY = -54;
+    torsoDeg = 24;
+    lHipDeg = -44;
     lKneeDeg = 12;
-    rHipDeg = 38;
-    rKneeDeg = 20;
-    lShDeg = -48;
+    rHipDeg = 40;
+    rKneeDeg = 22;
+    lShDeg = -52;
     lElDeg = -18;
-    rShDeg = 44;
+    rShDeg = 46;
     rElDeg = 16;
   } else if (pose === 'pulled') {
     torsoDeg = -22;
     hipY = -84;
-    lHipDeg = 28 + Math.sin(frame * 0.35) * 12;
+    lHipDeg = 28 + Math.sin(frame * 0.38) * 14;
     lKneeDeg = 52;
-    rHipDeg = -12 - Math.sin(frame * 0.35) * 12;
+    rHipDeg = -12 - Math.sin(frame * 0.38) * 14;
     rKneeDeg = 18;
-    lShDeg = 22;   // Reaching desperately down toward frozen family
-    lElDeg = 8;
-    rShDeg = -112; // Bracing against the vortex pull
-    rElDeg = -132;
+    lShDeg = 26;
+    lElDeg = 10;
+    rShDeg = -114;
+    rElDeg = -134;
   } else if (pose === 'shield') {
     torsoDeg = -6;
     lShDeg = -38;
@@ -187,22 +190,26 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     lElDeg = punchCycle > 0 ? 92 : 12;
     rShDeg = punchCycle <= 0 ? 96 : -28;
     rElDeg = punchCycle <= 0 ? 92 : 18;
-  } else if (pose === 'foreheadTap') {
-    torsoDeg = 6;
-    lShDeg = -18;
-    lElDeg = -6;
-    rShDeg = 108 + Math.sin(frame * 0.25) * 6;
-    rElDeg = 118 + Math.sin(frame * 0.25) * 8;
-  } else if (pose === 'chestThud') {
-    const thud = Math.abs(Math.sin(frame * 0.28));
-    torsoDeg = -3;
+  } else if (pose === 'facepalm') {
+    torsoDeg = -8;
+    hipY = -80;
+    lHipDeg = 18 + Math.sin(frame * 0.45) * 10;
+    lKneeDeg = 34;
+    rHipDeg = -14 - Math.sin(frame * 0.45) * 10;
+    rKneeDeg = 20;
+    lShDeg = -142;
+    lElDeg = 148;
+    rShDeg = 142;
+    rElDeg = -148;
+  } else if (pose === 'wave') {
+    const w = Math.sin(frame * 0.65) * 24;
+    torsoDeg = -4;
     lShDeg = -20;
-    lElDeg = -8;
-    rShDeg = 48 - thud * 18;
-    rElDeg = -55 - thud * 20;
+    lElDeg = -10;
+    rShDeg = 148 + w * 0.4;
+    rElDeg = 162 + w;
   }
 
-  // Forward Kinematics
   const torsoLen = 88;
   const [shX, shY] = limbEnd(0, hipY, torsoLen, 180 + torsoDeg);
   const headX = shX + Math.sin(degToRad(torsoDeg)) * 28;
@@ -224,13 +231,12 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   const lArmPath = `M ${shX} ${shY} L ${lElX} ${lElY} L ${lHandX} ${lHandY}`;
   const rArmPath = `M ${shX} ${shY} L ${rElX} ${rElY} L ${rHandX} ${rHandY}`;
 
-  // Dynamic Scarf Path (flow / bristle / droop)
   const scarfPath =
     effectiveScarfMood === 'bristle'
-      ? `M ${shX - 6} ${shY + 4} L ${shX - 42} ${shY - 26 + wave * 0.3} L ${shX - 58} ${shY - 8} L ${shX - 108} ${shY - 22 - wave * 0.4} L ${shX - 72} ${shY + 12} L ${shX - 10} ${shY + 14} Z`
+      ? `M ${shX - 6} ${shY + 4} L ${shX - 46} ${shY - 28 + wave * 0.3} L ${shX - 64} ${shY - 8} L ${shX - 118} ${shY - 24 - wave * 0.4} L ${shX - 76} ${shY + 12} L ${shX - 10} ${shY + 14} Z`
       : effectiveScarfMood === 'droop'
         ? `M ${shX - 6} ${shY + 4} Q ${shX - 28} ${shY + 34} ${shX - 38} ${shY + 72} Q ${shX - 18} ${shY + 62} ${shX - 10} ${shY + 14} Z`
-        : `M ${shX - 6} ${shY + 4} Q ${shX - 52} ${shY - 10 + wave * 0.6} ${shX - 102} ${shY + 14 - wave} Q ${shX - 60} ${shY + 26 + wave * 0.4} ${shX - 10} ${shY + 14} Z`;
+        : `M ${shX - 6} ${shY + 4} Q ${shX - 56} ${shY - 12 + wave * 0.6} ${shX - 112} ${shY + 14 - wave} Q ${shX - 62} ${shY + 26 + wave * 0.4} ${shX - 10} ${shY + 14} Z`;
 
   const renderEyes = () => {
     const ec = variant === 'void00' ? '#FF003C' : '#FFFFFF';
@@ -245,8 +251,8 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
     if (eyeMode === 'hollow-ring') {
       return (
         <g transform={`translate(${headX}, ${headY})`}>
-          <circle cx="-10" cy="0" r="6" stroke={ec} strokeWidth="3" fill="none" />
-          <circle cx="10" cy="0" r="6" stroke={ec} strokeWidth="3" fill="none" />
+          <circle cx="-10" cy="0" r="6.5" stroke={ec} strokeWidth="3.2" fill="none" />
+          <circle cx="10" cy="0" r="6.5" stroke={ec} strokeWidth="3.2" fill="none" />
         </g>
       );
     }
@@ -262,56 +268,32 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
       <g transform={`translate(${headX}, ${headY})`}>
         <polygon points="-20,-5 -3,0 -16,5" fill={ec} />
         <polygon points="20,-5 3,0 16,5" fill={ec} />
-        {eyeMode === 'flare' && <line x1="-28" y1="0" x2="28" y2="0" stroke="#7CF3FF" strokeWidth="2.5" />}
+        {eyeMode === 'flare' && <line x1="-30" y1="0" x2="30" y2="0" stroke="#7CF3FF" strokeWidth="2.8" />}
       </g>
     );
   };
 
-  const glitchJitter = variant === 'void00' ? ((frame % 5 === 0 ? 3 : -2)) : 0;
-
   return (
-    <g transform={`translate(${x + glitchJitter}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
-      {!stasisWireframe && pose !== "pulled" && variant !== "void00" && <ellipse cx="0" cy="4" rx="42" ry="9" fill="#000000" opacity={0.28} />}
+    <g transform={`translate(${x}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
+      {!stasisWireframe && pose !== 'pulled' && pose !== 'facepalm' && variant !== 'void00' && (
+        <ellipse cx="0" cy="4" rx="44" ry="9" fill="#000000" opacity={0.32} />
+      )}
+
       {guardianAura && (
-        <g opacity={0.32} transform={`translate(${shX}, 0)`}>
+        <g opacity={0.3} transform={`translate(${shX}, 0)`}>
           <path d="M -90 -10 Q -95 -195 -45 -245 Q 0 -275 45 -245 Q 95 -195 90 -10" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
           <circle cx="0" cy="-315" r="44" fill="#111315" stroke="#7CF3FF" strokeWidth="4" />
-          <polygon points="-24,-322 -6,-315 -20,-309" fill="#7CF3FF" />
-          <polygon points="24,-322 6,-315 20,-309" fill="#7CF3FF" />
         </g>
       )}
 
-      {/* VOID-00 Glitch-Crimson Fracture Lines */}
-      {variant === 'void00' && (
-        <g opacity={0.85}>
-          <path d={`M ${headX - 58} ${headY - 22} L ${headX - 36} ${headY - 8} L ${headX - 50} ${headY + 14}`} stroke="#FF003C" strokeWidth="3" fill="none" />
-          <path d={`M ${headX + 58} ${headY - 18} L ${headX + 38} ${headY + 4} L ${headX + 54} ${headY + 24}`} stroke="#FF003C" strokeWidth="3" fill="none" />
-        </g>
+      {variant === 'hero05' && (
+        <path d={scarfPath} fill={stasisWireframe ? 'none' : '#1C1E22'} stroke={rim} strokeWidth="2.4" />
       )}
 
-      {warriorSuit && (
-        <path
-          d={`M ${shX - 10} ${shY} Q ${shX - 95} ${shY - 22 + wave} ${shX - 175} ${shY + 58 - wave} L ${shX - 142} ${shY + 86 + wave * 0.5} Q ${shX - 85} ${shY + 95 + wave * 0.6} ${shX - 8} ${shY + 32} Z`}
-          fill="#14161A"
-          stroke="#7CF3FF"
-          strokeWidth="2.5"
-        />
-      )}
-
-      {!warriorSuit && (variant === 'hero05' || variant === 'mother') && (
-        <path
-          d={scarfPath}
-          fill={stasisWireframe ? 'none' : variant === 'mother' ? '#F4F5F7' : '#1C1E22'}
-          stroke={rim}
-          strokeWidth="2.2"
-        />
-      )}
-
-      {/* Punch Combo Charcoal Smear Lines */}
       {pose === 'punchCombo' && (
-        <g opacity={0.75}>
-          <line x1={rHandX - 10} y1={rHandY - 8} x2={rHandX + 48} y2={rHandY - 12} stroke="#111315" strokeWidth="6" strokeLinecap="round" />
-          <line x1={lHandX - 6} y1={lHandY + 6} x2={lHandX + 42} y2={lHandY + 4} stroke="#7CF3FF" strokeWidth="3" strokeLinecap="round" />
+        <g opacity={0.82}>
+          <line x1={rHandX - 10} y1={rHandY - 8} x2={rHandX + 54} y2={rHandY - 12} stroke="#111315" strokeWidth="7" strokeLinecap="round" />
+          <line x1={lHandX - 6} y1={lHandY + 6} x2={lHandX + 46} y2={lHandY + 4} stroke="#7CF3FF" strokeWidth="3.5" strokeLinecap="round" />
         </g>
       )}
 
@@ -324,81 +306,23 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
       <path d={torsoPath} stroke={rim} strokeWidth={strokeW + 4} strokeLinecap="round" fill="none" />
       <path d={torsoPath} stroke={fillMode} strokeWidth={strokeW + 1} strokeLinecap="round" fill="none" />
 
-      {warriorSuit && (
-        <g transform={`translate(${shX}, ${shY}) rotate(${-torsoDeg})`}>
-          <polygon points="-40,-4 -10,-10 -12,16 -36,18" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
-          <polygon points="40,-4 10,-10 12,16 36,18" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
-          <polygon points="-24,2 24,2 14,38 -14,38" fill="#1C1E22" stroke="#7CF3FF" strokeWidth="2.4" />
-          <polygon points="0,10 10,20 0,30 -10,20" fill="#FFFFFF" stroke="#7CF3FF" strokeWidth="2" />
-          <rect x="-16" y="66" width="32" height="10" rx="3" fill="#262930" stroke="#F4F5F7" strokeWidth="2" />
-        </g>
-      )}
-
       <path d={lArmPath} stroke={rim} strokeWidth={strokeW + 3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d={lArmPath} stroke={fillMode} strokeWidth={strokeW - 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
 
       <path d={rArmPath} stroke={rim} strokeWidth={strokeW + 3} strokeLinecap="round" strokeLinejoin="round" fill="none" />
       <path d={rArmPath} stroke={fillMode} strokeWidth={strokeW - 1} strokeLinecap="round" strokeLinejoin="round" fill="none" />
 
-      {/* Sister Mini Friction-Lantern (Extinguishes to wireframe in stasis) */}
-      {variant === 'sister' && (
-        <g transform={`translate(${rHandX}, ${rHandY})`}>
-          {!stasisWireframe && <circle cx="0" cy="-1" r="16" fill="#FFFFFF" opacity={0.28} />}
-          <rect
-            x="-7"
-            y="-10"
-            width="14"
-            height="18"
-            rx="3"
-            fill={stasisWireframe ? 'none' : '#FFF4D6'}
-            stroke={stasisWireframe ? '#FFFFFF' : '#111315'}
-            strokeWidth="2"
-          />
+      {/* Chekhov's Bright Yellow-Cyan Ball held by Kid */}
+      {holdingBall && (
+        <g transform={`translate(${lHandX}, ${lHandY})`}>
+          <circle cx="0" cy="0" r="16" fill="#FFE600" stroke="#7CF3FF" strokeWidth="3" />
+          <path d="M -10 -4 Q 0 -10 10 -4" fill="none" stroke="#FFFFFF" strokeWidth="2.5" strokeLinecap="round" />
         </g>
       )}
 
-      {/* Father Resonance Hammer */}
-      {variant === 'father' && (
-        <g transform={`translate(${rHandX}, ${rHandY})`}>
-          <rect x="-16" y="-24" width="32" height="20" rx="3" fill={fillMode} stroke={rim} strokeWidth="2.4" />
-        </g>
-      )}
+      <circle cx={headX} cy={headY} r={variant === 'kid' ? 30 : 28} fill={fillMode} stroke={rim} strokeWidth={2.6} />
 
-      <circle cx={headX} cy={headY} r={variant === 'void00' ? 40 : 28} fill={fillMode} stroke={rim} strokeWidth={2.5} />
-
-      {warriorSuit && (
-        <path d={`M ${headX} ${headY - 22} L ${headX + 3} ${headY - 14} L ${headX - 2} ${headY - 14} L ${headX + 1} ${headY - 6}`} stroke="#7CF3FF" strokeWidth="3.2" fill="none" />
-      )}
-
-      {/* Brother Oversized Goggles (Clean wireframe in stasis) */}
-      {variant === 'brother' && (
-        <g transform={`translate(${headX}, ${headY})`}>
-          <circle cx="-10" cy="-2" r="9" fill={stasisWireframe ? 'none' : '#FFFFFF'} stroke={stasisWireframe ? '#FFFFFF' : '#111315'} strokeWidth="2.2" />
-          <circle cx="10" cy="-2" r="9" fill={stasisWireframe ? 'none' : '#FFFFFF'} stroke={stasisWireframe ? '#FFFFFF' : '#111315'} strokeWidth="2.2" />
-        </g>
-      )}
-
-      {/* Sister Fluttering Ribbon Hair-Ties (Replaces horn-like triangles) */}
-      {variant === 'sister' && (
-        <g transform={`translate(${headX}, ${headY})`}>
-          <path
-            d={`M -18 -18 Q ${-34} ${-26 + wave * 0.4} ${-44} ${-14 - wave * 0.3}`}
-            fill="none"
-            stroke={stasisWireframe ? '#FFFFFF' : '#1C1E22'}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-          <path
-            d={`M 18 -18 Q ${34} ${-26 - wave * 0.4} ${44} ${-14 + wave * 0.3}`}
-            fill="none"
-            stroke={stasisWireframe ? '#FFFFFF' : '#1C1E22'}
-            strokeWidth="4.5"
-            strokeLinecap="round"
-          />
-        </g>
-      )}
-
-      {!stasisWireframe && variant !== 'brother' && pose !== 'duck' && renderEyes()}
+      {!stasisWireframe && pose !== 'duck' && renderEyes()}
     </g>
   );
 };

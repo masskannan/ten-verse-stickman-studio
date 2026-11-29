@@ -1,62 +1,71 @@
 import React from 'react';
 import { useCurrentFrame } from 'remotion';
-import { CARBONYX_PALETTE } from '../lore/world_01_carbonyx';
 
 interface CarbonyxWorldProps {
   width: number;
   height: number;
-  nibSpireTiltDeg?: number;
-  nibSpirePowered?: boolean;
-  riftProgress?: number;
+  mode?: 'voidStreet' | 'voidSkyDebris' | 'warpTunnel' | 'carbonyx' | 'holeVortex' | 'world02';
+  voidScale?: number;
   lightningFlash?: boolean;
-  warmInterior?: boolean;
   quakeCrack?: boolean;
   sootIntensity?: number;
-  mode?: 'carbonyx' | 'holeVortex' | 'world02';
 }
 
 export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
   width,
   height,
-  nibSpireTiltDeg = 0,
-  nibSpirePowered = true,
-  riftProgress = 0,
+  mode = 'voidStreet',
+  voidScale = 1,
   lightningFlash = false,
-  warmInterior = false,
   quakeCrack = false,
   sootIntensity = 1,
-  mode = 'carbonyx',
 }) => {
   const frame = useCurrentFrame();
-  const vaneAngle = (frame * 6) % 360;
 
-  // MODE 1: MULTIVERSE WARP TUNNEL (Flashing colours of Worlds #2-#10)
-  if (mode === 'holeVortex') {
-    const warpColors = ['#FF003C', '#7CF3FF', '#FFD700', '#00FF9C', '#FF33CC'];
+  // PLATE 3: HIGH-SPEED SEAMLESS LOOP WARP TUNNEL
+  if (mode === 'warpTunnel' || mode === 'holeVortex') {
+    const colors = ['#FF003C', '#7CF3FF', '#FFFFFF', '#FF003C'];
     return (
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <defs>
-          <radialGradient id="holeGrad" cx="50%" cy="38%" r="70%">
+          <radialGradient id="warpBg" cx="50%" cy="46%" r="72%">
             <stop offset="0%" stopColor="#000000" />
-            <stop offset="40%" stopColor="#1B0426" />
-            <stop offset="75%" stopColor="#FF003C" stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#090B10" />
+            <stop offset="38%" stopColor="#2A0416" />
+            <stop offset="76%" stopColor="#FF003C" stopOpacity="0.65" />
+            <stop offset="100%" stopColor="#0B0D12" />
           </radialGradient>
         </defs>
-        <rect width={width} height={height} fill="url(#holeGrad)" />
-        {Array.from({ length: 16 }).map((_, i) => {
-          const r = 760 - ((frame * 28 + i * 48) % 740);
+        <rect width={width} height={height} fill="url(#warpBg)" />
+        {Array.from({ length: 20 }).map((_, i) => {
+          const r = 820 - ((frame * 34 + i * 42) % 800);
           return (
             <ellipse
               key={i}
               cx={width * 0.5}
-              cy={height * 0.38}
-              rx={r * 0.9}
-              ry={r * 0.42}
+              cy={height * 0.46}
+              rx={r * 0.92}
+              ry={r * 0.55}
               fill="none"
-              stroke={warpColors[i % warpColors.length]}
-              strokeWidth={4}
-              opacity={0.6}
+              stroke={colors[i % colors.length]}
+              strokeWidth={i % 3 === 0 ? 5 : 2.5}
+              opacity={0.62}
+            />
+          );
+        })}
+        {Array.from({ length: 28 }).map((_, i) => {
+          const ang = (i / 28) * Math.PI * 2;
+          const r0 = 90 + ((frame * 24 + i * 31) % 240);
+          const r1 = r0 + 260;
+          return (
+            <line
+              key={i}
+              x1={width * 0.5 + Math.cos(ang) * r0}
+              y1={height * 0.46 + Math.sin(ang) * r0}
+              x2={width * 0.5 + Math.cos(ang) * r1}
+              y2={height * 0.46 + Math.sin(ang) * r1}
+              stroke={i % 2 === 0 ? '#7CF3FF' : '#FF003C'}
+              strokeWidth={3}
+              opacity={0.7}
             />
           );
         })}
@@ -64,270 +73,206 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
     );
   }
 
-  // MODE 2: WORLD #2 FULL-COLOUR CLIFFHANGER CITYSCAPE
-  if (mode === 'world02') {
+  // PLATE 2: MID-AIR VOID SKY & FLYING DEBRIS
+  if (mode === 'voidSkyDebris') {
     return (
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <defs>
-          <linearGradient id="w2Sky" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#120428" />
-            <stop offset="50%" stopColor="#3B1066" />
-            <stop offset="100%" stopColor="#FF3CAC" />
+          <linearGradient id="skyDebris" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={lightningFlash ? '#FFFFFF' : '#09070D'} />
+            <stop offset="45%" stopColor={lightningFlash ? '#FFD6E0' : '#260814'} />
+            <stop offset="100%" stopColor="#1B1E24" />
           </linearGradient>
-          <radialGradient id="w2Sun" cx="50%" cy="62%" r="35%">
-            <stop offset="0%" stopColor="#FFE66D" />
-            <stop offset="60%" stopColor="#FF5E62" stopOpacity="0.7" />
-            <stop offset="100%" stopColor="#FF3CAC" stopOpacity="0" />
-          </radialGradient>
         </defs>
-        <rect width={width} height={height} fill="url(#w2Sky)" />
-        <circle cx={width * 0.5} cy={height * 0.58} r={width * 0.36} fill="url(#w2Sun)" />
+        <rect width={width} height={height} fill="url(#skyDebris)" />
 
-        {/* Neon-Lush Distant Towers */}
-        {[
-          { x: 0.04, w: 0.14, h: 0.42, c: '#1E113A', neon: '#00F5D4' },
-          { x: 0.2, w: 0.12, h: 0.32, c: '#29154D', neon: '#FF3CAC' },
-          { x: 0.68, w: 0.13, h: 0.36, c: '#29154D', neon: '#FFE66D' },
-          { x: 0.83, w: 0.15, h: 0.46, c: '#1E113A', neon: '#00F5D4' },
-        ].map((b, i) => (
-          <g key={i}>
-            <rect
-              x={width * b.x}
-              y={height * (0.78 - b.h)}
-              width={width * b.w}
-              height={height * b.h}
-              fill={b.c}
-              stroke={b.neon}
-              strokeWidth={3}
-            />
+        {/* Massive Overhead Shattered Void */}
+        <g transform={`translate(${width * 0.5}, ${height * 0.14}) scale(${1.25 * voidScale})`}>
+          <polygon
+            points={`0,${-height * 0.1} ${width * 0.28},${-height * 0.05} ${width * 0.48},0 ${width * 0.3},${height * 0.07} 0,${height * 0.12} ${-width * 0.3},${height * 0.06} ${-width * 0.48},-4 ${-width * 0.25},${-height * 0.06}`}
+            fill="#000000"
+            stroke="#FF003C"
+            strokeWidth={9}
+          />
+          <ellipse cx="0" cy="0" rx={width * 0.28} ry={height * 0.05} fill="none" stroke="#7CF3FF" strokeWidth={3} opacity={0.65} />
+        </g>
+
+        {/* Upward Speeding Wind Streaks */}
+        {Array.from({ length: 28 }).map((_, i) => {
+          const lx = (i * 43 + 20) % width;
+          const ly = height - ((frame * 28 + i * 79) % (height + 160));
+          return (
             <line
-              x1={width * (b.x + b.w * 0.5)}
-              y1={height * (0.78 - b.h)}
-              x2={width * (b.x + b.w * 0.5)}
-              y2={height * (0.78 - b.h - 0.06)}
-              stroke={b.neon}
-              strokeWidth={3}
+              key={i}
+              x1={lx}
+              y1={ly}
+              x2={lx + (width * 0.5 - lx) * 0.12}
+              y2={ly - 120}
+              stroke={i % 4 === 0 ? '#FF003C' : '#E5E8EC'}
+              strokeWidth={2}
+              opacity={0.35}
             />
-          </g>
-        ))}
+          );
+        })}
 
-        {/* Vibrant Ground + Monochrome Charcoal Crater around #05 */}
-        <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill="#142B2E" />
-        <line x1={0} y1={height * 0.78} x2={width} y2={height * 0.78} stroke="#00F5D4" strokeWidth={4} />
-        {/* Contrast Shock: Charcoal Dust Crater */}
-        <ellipse cx={width * 0.32} cy={height * 0.8} rx={width * 0.26} ry={height * 0.045} fill="#111315" stroke="#E5E8EC" strokeWidth={3} />
-        <ellipse cx={width * 0.32} cy={height * 0.8} rx={width * 0.18} ry={height * 0.025} fill="#262930" />
+        {/* Floating Basalt Debris Rocks */}
+        {Array.from({ length: 16 }).map((_, i) => {
+          const rx = width * (0.08 + ((i * 23) % 84) / 100);
+          const ry = height - ((frame * (8 + (i % 6)) + i * 95) % (height * 0.95));
+          const sz = 14 + (i % 4) * 9;
+          return (
+            <polygon
+              key={i}
+              points={`${rx},${ry} ${rx + sz},${ry - sz * 0.5} ${rx + sz * 0.6},${ry + sz * 0.8} ${rx - sz * 0.4},${ry + sz * 0.5}`}
+              fill="#111315"
+              stroke={i % 3 === 0 ? '#FF003C' : '#9AA1AC'}
+              strokeWidth={2}
+            />
+          );
+        })}
+
+        {lightningFlash && (
+          <path
+            d={`M ${width * 0.5} ${height * 0.16} L ${width * 0.36} ${height * 0.38} L ${width * 0.46} ${height * 0.42} L ${width * 0.28} ${height * 0.72}`}
+            stroke="#FF003C"
+            strokeWidth={9}
+            fill="none"
+          />
+        )}
       </svg>
     );
   }
 
-  // MODE 3: SLATE-CUBE HOME INTERIOR (Dedicated Family Location)
-  if (warmInterior) {
-    const steamShift = (frame * 1.4) % 36;
-    return (
-      <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
-        <defs>
-          <linearGradient id="intWall" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#1B1D22" />
-            <stop offset="100%" stopColor="#2A2D34" />
-          </linearGradient>
-          <radialGradient id="lanternGlow" cx="50%" cy="32%" r="55%">
-            <stop offset="0%" stopColor="#FFF4D6" stopOpacity="0.48" />
-            <stop offset="100%" stopColor="#FFF4D6" stopOpacity="0" />
-          </radialGradient>
-        </defs>
-        <rect width={width} height={height} fill="url(#intWall)" />
-
-        {/* Panoramic Window overlooking Kohl-Spire */}
-        <rect x={width * 0.08} y={height * 0.14} width={width * 0.84} height={height * 0.42} fill="#D8DCE2" stroke="#E5E8EC" strokeWidth={5} />
-        <polygon points={`${width * 0.45},${height * 0.14} ${width * 0.55},${height * 0.14} ${width * 0.5},${height * 0.44}`} fill="#1C1E22" opacity={0.75} />
-        <rect x={width * 0.12} y={height * 0.32} width={width * 0.12} height={height * 0.24} fill="#32363E" />
-        <rect x={width * 0.76} y={height * 0.28} width={width * 0.12} height={height * 0.28} fill="#32363E" />
-        <line x1={width * 0.08} y1={height * 0.46} x2={width * 0.92} y2={height * 0.46} stroke="#111315" strokeWidth={4} />
-
-        {/* Hanging Friction-Lanterns */}
-        {[0.24, 0.76].map((lx, i) => (
-          <g key={i}>
-            <line x1={width * lx} y1={0} x2={width * lx} y2={height * 0.18} stroke="#9AA1AC" strokeWidth={3} />
-            <rect x={width * lx - 14} y={height * 0.18} width={28} height={46} rx={6} fill="#FFF4D6" stroke="#111315" strokeWidth={3} />
-          </g>
-        ))}
-        <rect width={width} height={height} fill="url(#lanternGlow)" />
-
-        {/* Origami Carbon Table + Steaming Quartz-Broth Bowl */}
-        <polygon points={`${width * 0.62},${height * 0.78} ${width * 0.66},${height * 0.68} ${width * 0.88},${height * 0.68} ${width * 0.92},${height * 0.78}`} fill="#1C1E22" stroke="#E5E8EC" strokeWidth={2.5} />
-        <path d={`M ${width * 0.72} ${height * 0.68} Q ${width * 0.77} ${height * 0.64} ${width * 0.82} ${height * 0.68} Z`} fill="#111315" stroke="#FFFFFF" strokeWidth={2} />
-        <path d={`M ${width * 0.75} ${height * 0.65 - steamShift * 0.6} Q ${width * 0.77} ${height * 0.61 - steamShift * 0.6} ${width * 0.75} ${height * 0.58 - steamShift * 0.6}`} fill="none" stroke="#FFFFFF" strokeWidth={2.5} opacity={1 - steamShift / 36} />
-
-        {/* Interior Slate Floor */}
-        <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill="#111315" />
-        <line x1={0} y1={height * 0.78} x2={width} y2={height * 0.78} stroke="#E5E8EC" strokeWidth={3} />
-      </svg>
-    );
-  }
-
-  // MODE 4: CARBONYX EXTERIOR (Kohl-Spire)
-  const clockAngle = riftProgress > 0 ? -(frame * 14) % 360 : (frame * 0.5) % 360;
-
+  // PLATE 1: HIGH-DETAIL 3-LAYER CARBONYX VOID STREET + LEFT CONCRETE SAFE-ZONE
+  const floorY = height * 0.78;
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <defs>
-        <linearGradient id="albaSky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor={lightningFlash ? '#FFFFFF' : CARBONYX_PALETTE.skyZenithMist.hex} />
-          <stop offset="55%" stopColor={lightningFlash ? '#BCEFFF' : CARBONYX_PALETTE.skyMidAtmosphere.hex} />
-          <stop offset="100%" stopColor={CARBONYX_PALETTE.skyHorizonCarbonHaze.hex} />
+        <linearGradient id="cSky" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor={lightningFlash ? '#FFFFFF' : '#18141E'} />
+          <stop offset="35%" stopColor={lightningFlash ? '#FFD6E0' : '#3A232D'} />
+          <stop offset="72%" stopColor="#9FA6B2" />
+          <stop offset="100%" stopColor="#D8DCE2" />
         </linearGradient>
+        <radialGradient id="voidAura" cx="50%" cy="16%" r="48%">
+          <stop offset="0%" stopColor="#FF003C" stopOpacity="0.65" />
+          <stop offset="55%" stopColor="#FF003C" stopOpacity="0.16" />
+          <stop offset="100%" stopColor="#000000" stopOpacity="0" />
+        </radialGradient>
       </defs>
 
-      <rect width={width} height={height} fill="url(#albaSky)" />
+      <rect width={width} height={height} fill="url(#cSky)" />
+      <rect width={width} height={height} fill="url(#voidAura)" />
 
-      {/* Layer 1: Distant Crater Cliffs (Parallax Depth) */}
+      {/* Layer 1: Distant Atmospheric Crater Spires */}
       <polygon
-        points={`0,${height * 0.78} 0,${height * 0.38} ${width * 0.22},${height * 0.52} ${width * 0.36},${height * 0.62} ${width * 0.64},${height * 0.62} ${width * 0.78},${height * 0.5} ${width},${height * 0.36} ${width},${height * 0.78}`}
-        fill="#6F7682"
-        opacity={0.42}
+        points={`0,${floorY} 0,${height * 0.42} ${width * 0.14},${height * 0.34} ${width * 0.28},${height * 0.52} ${width * 0.46},${height * 0.28} ${width * 0.54},${height * 0.28} ${width * 0.72},${height * 0.50} ${width * 0.88},${height * 0.32} ${width},${height * 0.44} ${width},${floorY}`}
+        fill="#5A616E"
+        opacity={0.48}
       />
 
-      {/* Great Charcoal Aqueducts */}
-      {[0.65, 0.75, 0.85].map((scale, i) => (
-        <path
-          key={i}
-          d={`M ${width * (0.5 - 0.52 * scale)} ${height * 0.78} A ${width * 0.52 * scale} ${height * 0.34 * scale} 0 0 1 ${width * (0.5 + 0.52 * scale)} ${height * 0.78}`}
-          fill="none"
-          stroke={CARBONYX_PALETTE.buildingsMidSlateFacades.hex}
-          strokeWidth={6}
-          opacity={0.58}
-        />
-      ))}
-
-      {/* The 2km Nib-Spire with Magnetic Rings */}
-      <g transform={`translate(${width * 0.5}, ${height * 0.52}) rotate(${nibSpireTiltDeg}) translate(${-width * 0.5}, ${-height * 0.52})`}>
-        <polygon
-          points={`${width * 0.42},${height * 0.06} ${width * 0.58},${height * 0.06} ${width * 0.5},${height * 0.56}`}
-          fill={CARBONYX_PALETTE.buildingsPrimaryCharcoal.hex}
-          stroke={CARBONYX_PALETTE.skyZenithMist.hex}
-          strokeWidth={2.2}
-        />
-        <line x1={width * 0.5} y1={height * 0.06} x2={width * 0.5} y2={height * 0.56} stroke="#32363E" strokeWidth={2} />
-        {nibSpirePowered && (
-          <>
-            <ellipse cx={width * 0.5} cy={height * 0.42} rx={width * 0.075} ry={10} fill="none" stroke="#7CF3FF" strokeWidth={2.5} opacity={0.8} />
-            <path
-              d={`M ${width * 0.5} ${height * 0.56} L ${width * 0.485} ${height * 0.61} L ${width * 0.515} ${height * 0.65} L ${width * 0.5} ${height * 0.7}`}
-              stroke={CARBONYX_PALETTE.techRimElectrostaticIce.hex}
-              strokeWidth={4}
-              fill="none"
-            />
-          </>
-        )}
-      </g>
-
-      {/* Layer 2: Brutalist Slanted Monoliths + Cantilevered Slate-Cubes + Dust-Vanes */}
+      {/* Layer 2: Brutalist Slanted Monoliths with Illuminated Slits */}
       {[
-        { x: 0.02, w: 0.16, h: 0.52, slant: 0.04 },
-        { x: 0.19, w: 0.14, h: 0.44, slant: -0.03 },
-        { x: 0.67, w: 0.15, h: 0.46, slant: 0.03 },
-        { x: 0.83, w: 0.16, h: 0.56, slant: -0.04 },
-      ].map((b, idx) => {
-        const topY = height * (0.78 - b.h);
-        const cx = width * (b.x + b.w * 0.5);
+        { x: 0.0, w: 0.16, h: 0.54, slant: 0.05 },
+        { x: 0.17, w: 0.13, h: 0.40, slant: -0.03 },
+        { x: 0.70, w: 0.13, h: 0.42, slant: 0.03 },
+        { x: 0.84, w: 0.16, h: 0.56, slant: -0.05 },
+      ].map((b, i) => {
+        const topY = floorY - height * b.h;
         return (
-          <g key={idx}>
+          <g key={i}>
             <polygon
-              points={`${width * b.x},${height * 0.78} ${width * b.x},${topY} ${width * (b.x + b.w)},${topY + height * b.slant} ${width * (b.x + b.w)},${height * 0.78}`}
-              fill={CARBONYX_PALETTE.buildingsPrimaryCharcoal.hex}
-              stroke={CARBONYX_PALETTE.skyZenithMist.hex}
+              points={`${width * b.x},${floorY} ${width * b.x},${topY} ${width * (b.x + b.w)},${topY + height * b.slant} ${width * (b.x + b.w)},${floorY}`}
+              fill="#181A1F"
+              stroke="#D8DCE2"
               strokeWidth={2}
             />
-            <rect
-              x={width * (b.x + (idx % 2 === 0 ? b.w * 0.55 : -0.05))}
-              y={topY + height * 0.12}
-              width={width * 0.11}
-              height={height * 0.06}
-              fill={CARBONYX_PALETTE.buildingsMidSlateFacades.hex}
-              stroke={CARBONYX_PALETTE.skyZenithMist.hex}
-              strokeWidth={1.8}
+            <line
+              x1={width * (b.x + b.w * 0.5)}
+              y1={topY + height * 0.05}
+              x2={width * (b.x + b.w * 0.5)}
+              y2={floorY - height * 0.04}
+              stroke="#7CF3FF"
+              strokeWidth={2}
+              opacity={0.45}
             />
-            <line x1={cx} y1={topY} x2={cx} y2={topY - 26} stroke="#F4F5F7" strokeWidth={2} />
-            <g transform={`translate(${cx}, ${topY - 26}) rotate(${vaneAngle + idx * 45})`}>
-              <line x1="-18" y1="0" x2="18" y2="0" stroke="#7CF3FF" strokeWidth={2.5} />
-              <line x1="0" y1="-18" x2="0" y2="18" stroke="#F4F5F7" strokeWidth={2} />
-            </g>
           </g>
         );
       })}
 
-      {/* Thunder Forked Lightning */}
-      {lightningFlash && (
-        <path
-          d={`M ${width * 0.35} 0 L ${width * 0.42} ${height * 0.18} L ${width * 0.37} ${height * 0.22} L ${width * 0.48} ${height * 0.48}`}
-          stroke="#7CF3FF"
-          strokeWidth={7}
-          fill="none"
+      {/* Overhead Shattered-Glass Void Rift (OPEN AT FRAME 0 FOR TRUE LOOP) */}
+      <g transform={`translate(${width * 0.5}, ${height * 0.16}) scale(${voidScale})`}>
+        <polygon
+          points={`0,${-height * 0.085} ${width * 0.22},${-height * 0.045} ${width * 0.42},0 ${width * 0.24},${height * 0.055} 0,${height * 0.095} ${-width * 0.25},${height * 0.05} ${-width * 0.42},-4 ${-width * 0.21},${-height * 0.055}`}
+          fill="#000000"
+          stroke="#FF003C"
+          strokeWidth={8}
         />
-      )}
-
-      {/* Multi-tier Tension-Ribbons */}
-      {riftProgress < 0.8 && (
-        <>
-          <line x1={0} y1={height * 0.66} x2={width} y2={height * 0.62} stroke={CARBONYX_PALETTE.roadsTensionRibbons.hex} strokeWidth={8} />
-          <line x1={0} y1={height * 0.56} x2={width} y2={height * 0.59} stroke="#32363E" strokeWidth={4} opacity={0.7} />
-        </>
-      )}
-
-      {/* Basalt Carbon Floor + Sundial Plaza (Clock spins backward during Rift!) */}
-      <rect x={0} y={height * 0.78} width={width} height={height * 0.22} fill={CARBONYX_PALETTE.groundBasaltCarbonFloor.hex} />
-      <line x1={0} y1={height * 0.78} x2={width} y2={height * 0.78} stroke={CARBONYX_PALETTE.skyZenithMist.hex} strokeWidth={2.5} />
-      <ellipse cx={width * 0.5} cy={height * 0.86} rx={width * 0.32} ry={height * 0.04} fill="none" stroke="#F4F5F7" strokeWidth={2} opacity={0.35} />
-      <g transform={`translate(${width * 0.5}, ${height * 0.86}) rotate(${clockAngle})`}>
-        <line x1={0} y1={0} x2={width * 0.24} y2={0} stroke={riftProgress > 0 ? '#FF003C' : '#F4F5F7'} strokeWidth={3} opacity={0.65} />
+        <ellipse
+          cx="0"
+          cy="0"
+          rx={width * (0.26 + Math.sin(frame * 0.25) * 0.02)}
+          ry={height * 0.04}
+          fill="none"
+          stroke="#7CF3FF"
+          strokeWidth={2.5}
+          opacity={0.65}
+        />
       </g>
 
+      {/* Reverse-Gravity Debris Pulled into the Void */}
+      {Array.from({ length: 14 }).map((_, i) => {
+        const dx = width * (0.2 + ((i * 19) % 60) / 100);
+        const dy = floorY - ((frame * (4 + (i % 4)) + i * 52) % (floorY - height * 0.18));
+        return (
+          <polygon
+            key={i}
+            points={`${dx},${dy} ${dx + 12},${dy - 7} ${dx + 6},${dy + 10}`}
+            fill="#14161A"
+            stroke={i % 3 === 0 ? '#FF003C' : '#E5E8EC'}
+            strokeWidth={1.6}
+          />
+        );
+      })}
+
+      {/* Perspective Carbon Street Floor */}
+      <rect x={0} y={floorY} width={width} height={height - floorY} fill="#111315" />
+      <polygon
+        points={`${width * 0.36},${floorY} ${width * 0.64},${floorY} ${width * 0.92},${height} ${width * 0.08},${height}`}
+        fill="#1B1E24"
+        stroke="#464C58"
+        strokeWidth={2}
+      />
+      <line x1={0} y1={floorY} x2={width} y2={floorY} stroke="#E5E8EC" strokeWidth={3} />
+
+      {/* Left-Side Concrete Safe-Zone Bunker Wall (Shelter for rescued citizens & Kid) */}
+      <g>
+        <polygon
+          points={`0,${floorY - height * 0.12} ${width * 0.22},${floorY - height * 0.09} ${width * 0.24},${floorY + 12} 0,${floorY + 12}`}
+          fill="#22262E"
+          stroke="#7CF3FF"
+          strokeWidth={2.5}
+        />
+        <line x1={width * 0.03} y1={floorY - height * 0.06} x2={width * 0.19} y2={floorY - height * 0.04} stroke="#7CF3FF" strokeWidth={3} opacity={0.75} />
+      </g>
+
+      {/* Landing Impact Crack */}
       {quakeCrack && (
         <path
-          d={`M ${width * 0.42} ${height * 0.78} L ${width * 0.48} ${height * 0.85} L ${width * 0.44} ${height * 0.92} L ${width * 0.54} ${height}`}
+          d={`M ${width * 0.44} ${floorY} L ${width * 0.50} ${floorY + 34} L ${width * 0.46} ${floorY + 72} L ${width * 0.56} ${height}`}
           stroke="#FF003C"
           strokeWidth={5}
           fill="none"
         />
       )}
 
-      {/* Reverse-Gravity Floating Debris when Rift opens */}
-      {riftProgress > 0 &&
-        Array.from({ length: 14 }).map((_, i) => {
-          const dx = width * (0.1 + ((i * 19) % 80) / 100);
-          const dy = height * 0.78 - ((frame * (3 + (i % 4)) + i * 45) % (height * 0.62));
-          return (
-            <polygon
-              key={i}
-              points={`${dx},${dy} ${dx + 12},${dy - 6} ${dx + 6},${dy + 10}`}
-              fill="#1C1E22"
-              stroke={i % 3 === 0 ? '#FF003C' : '#E5E8EC'}
-              strokeWidth={1.5}
-              opacity={0.8}
-            />
-          );
-        })}
-
-      {/* Dense Soot-Squalls (36 streaks) */}
+      {/* Dense Soot-Squalls */}
       {sootIntensity > 0 &&
-        Array.from({ length: 36 }).map((_, i) => {
-          const sx = ((i * 97 + frame * 30) % (width + 220)) - 110;
-          const sy = ((i * 151 + frame * 20) % (height + 220)) - 110;
-          return <line key={i} x1={sx} y1={sy} x2={sx - 80} y2={sy + 115} stroke="#1C1E22" strokeWidth={1.6} opacity={0.22 * sootIntensity} />;
+        Array.from({ length: 32 }).map((_, i) => {
+          const sx = ((i * 97 + frame * 28) % (width + 200)) - 100;
+          const sy = ((i * 151 + frame * 18) % (height + 200)) - 100;
+          return <line key={i} x1={sx} y1={sy} x2={sx - 70} y2={sy + 105} stroke="#111315" strokeWidth={1.6} opacity={0.2 * sootIntensity} />;
         })}
-
-      {/* Shattered-Glass VOID-00 Rift (Jagged instead of smooth oval) */}
-      {riftProgress > 0 && (
-        <g transform={`translate(${width * 0.5}, ${height * 0.16}) scale(${riftProgress})`}>
-          <polygon
-            points={`0,${-height * 0.09} ${width * 0.22},${-height * 0.05} ${width * 0.42},0 ${width * 0.25},${height * 0.06} 0,${height * 0.1} ${-width * 0.24},${height * 0.05} ${-width * 0.42},-4 ${-width * 0.2},${-height * 0.06}`}
-            fill="#000000"
-            stroke="#FF003C"
-            strokeWidth={7}
-          />
-        </g>
-      )}
     </svg>
   );
 };
