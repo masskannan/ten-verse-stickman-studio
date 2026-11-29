@@ -33,7 +33,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Synthesize 60.0s Cinema SFX Audio
-        run: python3 scripts/synth_cinema_audio.py
+        run: python3 scripts/install_cc0_sfx.py && python3 scripts/mix_cc0_sfx.py
 
       - name: Prepare Output Directory
         run: mkdir -p out
