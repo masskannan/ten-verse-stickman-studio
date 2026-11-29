@@ -4,8 +4,8 @@
   "width": 1080,
   "height": 1920,
   "clips": [
-    { "src": "clips/plate_01.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.0, "zoomTo": 1.18, "shake": 0.2, "flashOnEnter": true, "sfx": "cinema/shing_blade.wav" },
-    { "src": "clips/plate_02.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.15, "zoomTo": 1.0, "shake": 0.5, "flashOnEnter": true, "sfx": "cinema/crater_boom.wav" },
-    { "src": "clips/plate_03.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.0, "zoomTo": 1.24, "shake": 0.3, "flashOnEnter": true, "sfx": "cinema/whoosh_fast.wav" }
+    { "src": "clips/plate_01.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.0, "zoomTo": 1.18, "shake": 0.25, "flashOnEnter": true, "sfx": "cinema/shing_blade.wav" },
+    { "src": "clips/plate_02.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.16, "zoomTo": 1.0, "shake": 0.55, "flashOnEnter": true, "sfx": "cinema/crater_boom.wav" },
+    { "src": "clips/plate_03.png", "type": "image", "durationSec": 4.0, "zoomFrom": 1.0, "zoomTo": 1.25, "shake": 0.35, "flashOnEnter": true, "sfx": "cinema/whoosh_fast.wav" }
   ]
 }

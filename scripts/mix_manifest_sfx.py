@@ -8,18 +8,6 @@ total_sec = sum(c["durationSec"] for c in cfg["clips"])
 TOTAL = int(total_sec * SR)
 mix = [0.0] * TOTAL
 
-# Ensure starter 1080x1920 plates exist if user hasn't dropped AI clips yet
-os.makedirs("public/clips", exist_ok=True)
-colors = ["0x111315", "0x1C1E22", "0x06141c"]
-for idx, clip in enumerate(cfg["clips"]):
-    p = os.path.join("public", clip["src"])
-    if not os.path.exists(p) and clip["type"] == "image":
-        c = colors[idx % len(colors)]
-        subprocess.run(
-            ["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c={c}:s=1080x1920:d=1", "-frames:v", "1", p],
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, check=True
-        )
-
 def read_mono(path):
     tmp = path + ".tmp44k.wav"
     subprocess.run(["ffmpeg", "-y", "-i", path, "-ac", "1", "-ar", str(SR), "-sample_fmt", "s16", tmp],
@@ -41,7 +29,7 @@ for clip in cfg["clips"]:
         i0 = int(t * SR)
         for j, v in enumerate(samples):
             if i0 + j < TOTAL:
-                mix[i0 + j] += v * 0.90
+                mix[i0 + j] += v * 0.92
     t += clip["durationSec"]
 
 peak = max((abs(x) for x in mix), default=1.0)

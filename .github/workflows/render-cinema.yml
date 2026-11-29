@@ -46,8 +46,14 @@ jobs:
           python3 scripts/mix_maxloop_sfx.py
           python3 scripts/mix_arun60_sfx.py
 
-      - name: Prepare Output Directory
-        run: mkdir -p out
+      - name: Generate Rich Starter Plates if public/clips is empty
+        run: |
+          mkdir -p public/clips out
+          if [ ! -f public/clips/plate_01.png ]; then
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_01.png --frame=450
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_02.png --frame=1035
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_03.png --frame=1545
+          fi
 
       - name: Render Selected Composition
         run: |
