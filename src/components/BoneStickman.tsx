@@ -35,7 +35,6 @@ interface BoneStickmanProps {
   variant?: ActorVariant;
   flipX?: boolean;
   tripProgress?: number;
-  hasYellowBall?: boolean;
   scarfMood?: ScarfMood;
   holdingBall?: boolean;
 }
@@ -60,14 +59,14 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   variant = 'hero05',
   flipX = false,
   tripProgress = 0,
-  hasYellowBall = false,
   scarfMood,
   holdingBall = false,
 }) => {
   const frame = useCurrentFrame();
   const breath = stasisWireframe ? 0 : Math.sin(frame * 0.16) * 2.5;
-  const wave = stasisWireframe ? 0 : Math.sin(frame * 0.36) * 12;
+  const wave = stasisWireframe ? 0 : Math.sin(frame * 0.38) * 12;
   const effectiveScarfMood: ScarfMood = scarfMood ?? (frictionIgnite ? 'bristle' : 'flow');
+  const isBlinking = !stasisWireframe && eyeMode !== 'hollow-ring' && eyeMode !== 'flare' && frame % 78 >= 75;
 
   const core = variant === 'void00' ? '#000000' : CARBONYX_PALETTE.groundBasaltCarbonFloor.hex;
   const rim = stasisWireframe
@@ -92,9 +91,9 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   let rShDeg = 24;
   let rElDeg = 8;
 
-  const runCycle = Math.sin(frame * 0.78);
+  const runCycle = Math.sin(frame * 0.8);
   const walkCycle = Math.sin(frame * 0.32);
-  const punchCycle = Math.sin(frame * 1.75);
+  const punchCycle = Math.sin(frame * 1.8);
 
   if (pose === 'walk') {
     torsoDeg = 5;
@@ -242,6 +241,14 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
 
   const renderEyes = () => {
     const ec = variant === 'void00' ? '#FF003C' : '#FFFFFF';
+    if (isBlinking) {
+      return (
+        <g transform={`translate(${headX}, ${headY})`}>
+          <line x1="-16" y1="0" x2="-4" y2="0" stroke={ec} strokeWidth="3" strokeLinecap="round" />
+          <line x1="4" y1="0" x2="16" y2="0" stroke={ec} strokeWidth="3" strokeLinecap="round" />
+        </g>
+      );
+    }
     if (eyeMode === 'crescent') {
       return (
         <g transform={`translate(${headX}, ${headY})`}>
@@ -278,7 +285,7 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
   return (
     <g transform={`translate(${x}, ${y}) scale(${flipX ? -scale : scale}, ${scale})`}>
       {!stasisWireframe && pose !== 'pulled' && pose !== 'facepalm' && variant !== 'void00' && (
-        <ellipse cx="0" cy="4" rx="44" ry="9" fill="#000000" opacity={0.32} />
+        <ellipse cx="0" cy="4" rx="44" ry="9" fill="#000000" opacity={0.34} />
       )}
 
       {guardianAura && (
@@ -293,9 +300,9 @@ export const BoneStickman: React.FC<BoneStickmanProps> = ({
       )}
 
       {pose === 'punchCombo' && (
-        <g opacity={0.82}>
-          <line x1={rHandX - 10} y1={rHandY - 8} x2={rHandX + 54} y2={rHandY - 12} stroke="#111315" strokeWidth="7" strokeLinecap="round" />
-          <line x1={lHandX - 6} y1={lHandY + 6} x2={lHandX + 46} y2={lHandY + 4} stroke="#7CF3FF" strokeWidth="3.5" strokeLinecap="round" />
+        <g opacity={0.86}>
+          <line x1={rHandX - 10} y1={rHandY - 8} x2={rHandX + 56} y2={rHandY - 12} stroke="#111315" strokeWidth="7" strokeLinecap="round" />
+          <line x1={lHandX - 6} y1={lHandY + 6} x2={lHandX + 48} y2={lHandY + 4} stroke="#7CF3FF" strokeWidth="3.5" strokeLinecap="round" />
         </g>
       )}
 

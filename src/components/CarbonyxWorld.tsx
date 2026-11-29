@@ -19,24 +19,26 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
   width,
   height,
   mode = 'voidStreet',
-  voidScale = 1,
+  voidScale,
   lightningFlash = false,
   quakeCrack = false,
   sootIntensity = 1,
+  riftProgress,
 }) => {
   const frame = useCurrentFrame();
+  const activeVoidScale = voidScale ?? (riftProgress && riftProgress > 0 ? riftProgress : 1);
 
   // PLATE 3: HIGH-SPEED SEAMLESS LOOP WARP TUNNEL
   if (mode === 'warpTunnel' || mode === 'holeVortex') {
-    const colors = ['#FF003C', '#7CF3FF', '#FFFFFF', '#FF003C'];
+    const colors = ['#FF003C', '#7CF3FF', '#FFD700', '#00FF9C', '#FF33CC'];
     return (
       <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
         <defs>
           <radialGradient id="warpBg" cx="50%" cy="46%" r="72%">
             <stop offset="0%" stopColor="#000000" />
-            <stop offset="38%" stopColor="#2A0416" />
+            <stop offset="38%" stopColor="#260418" />
             <stop offset="76%" stopColor="#FF003C" stopOpacity="0.65" />
-            <stop offset="100%" stopColor="#0B0D12" />
+            <stop offset="100%" stopColor="#090B10" />
           </radialGradient>
         </defs>
         <rect width={width} height={height} fill="url(#warpBg)" />
@@ -52,7 +54,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               fill="none"
               stroke={colors[i % colors.length]}
               strokeWidth={i % 3 === 0 ? 5 : 2.5}
-              opacity={0.62}
+              opacity={0.65}
             />
           );
         })}
@@ -69,7 +71,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               y2={height * 0.46 + Math.sin(ang) * r1}
               stroke={i % 2 === 0 ? '#7CF3FF' : '#FF003C'}
               strokeWidth={3}
-              opacity={0.7}
+              opacity={0.72}
             />
           );
         })}
@@ -90,18 +92,16 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         </defs>
         <rect width={width} height={height} fill="url(#skyDebris)" />
 
-        {/* Massive Overhead Shattered Void */}
-        <g transform={`translate(${width * 0.5}, ${height * 0.14}) scale(${1.25 * voidScale})`}>
+        <g transform={`translate(${width * 0.5}, ${height * 0.14}) scale(${1.25 * activeVoidScale})`}>
           <polygon
             points={`0,${-height * 0.1} ${width * 0.28},${-height * 0.05} ${width * 0.48},0 ${width * 0.3},${height * 0.07} 0,${height * 0.12} ${-width * 0.3},${height * 0.06} ${-width * 0.48},-4 ${-width * 0.25},${-height * 0.06}`}
             fill="#000000"
             stroke="#FF003C"
             strokeWidth={9}
           />
-          <ellipse cx="0" cy="0" rx={width * 0.28} ry={height * 0.05} fill="none" stroke="#7CF3FF" strokeWidth={3} opacity={0.65} />
+          <ellipse cx="0" cy="0" rx={width * 0.28} ry={height * 0.05} fill="none" stroke="#7CF3FF" strokeWidth={3} opacity={0.68} />
         </g>
 
-        {/* Upward Speeding Wind Streaks */}
         {Array.from({ length: 28 }).map((_, i) => {
           const lx = (i * 43 + 20) % width;
           const ly = height - ((frame * 28 + i * 79) % (height + 160));
@@ -114,12 +114,11 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
               y2={ly - 120}
               stroke={i % 4 === 0 ? '#FF003C' : '#E5E8EC'}
               strokeWidth={2}
-              opacity={0.35}
+              opacity={0.36}
             />
           );
         })}
 
-        {/* Floating Basalt Debris Rocks */}
         {Array.from({ length: 16 }).map((_, i) => {
           const rx = width * (0.08 + ((i * 23) % 84) / 100);
           const ry = height - ((frame * (8 + (i % 6)) + i * 95) % (height * 0.95));
@@ -147,8 +146,10 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
     );
   }
 
-  // PLATE 1: HIGH-DETAIL 3-LAYER CARBONYX VOID STREET + LEFT CONCRETE SAFE-ZONE
+  // PLATE 1: 3-LAYER CARBONYX VOID STREET + BACKWARD SUNDIAL CLOCK + LEFT SAFE-ZONE BUNKER
   const floorY = height * 0.78;
+  const clockAngle = -(frame * 12) % 360;
+
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
       <defs>
@@ -159,7 +160,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
           <stop offset="100%" stopColor="#D8DCE2" />
         </linearGradient>
         <radialGradient id="voidAura" cx="50%" cy="16%" r="48%">
-          <stop offset="0%" stopColor="#FF003C" stopOpacity="0.65" />
+          <stop offset="0%" stopColor="#FF003C" stopOpacity="0.68" />
           <stop offset="55%" stopColor="#FF003C" stopOpacity="0.16" />
           <stop offset="100%" stopColor="#000000" stopOpacity="0" />
         </radialGradient>
@@ -168,14 +169,14 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
       <rect width={width} height={height} fill="url(#cSky)" />
       <rect width={width} height={height} fill="url(#voidAura)" />
 
-      {/* Layer 1: Distant Atmospheric Crater Spires */}
+      {/* Layer 1: Distant Crater Cliffs & Spires */}
       <polygon
         points={`0,${floorY} 0,${height * 0.42} ${width * 0.14},${height * 0.34} ${width * 0.28},${height * 0.52} ${width * 0.46},${height * 0.28} ${width * 0.54},${height * 0.28} ${width * 0.72},${height * 0.50} ${width * 0.88},${height * 0.32} ${width},${height * 0.44} ${width},${floorY}`}
         fill="#5A616E"
         opacity={0.48}
       />
 
-      {/* Layer 2: Brutalist Slanted Monoliths with Illuminated Slits */}
+      {/* Layer 2: Brutalist Slanted Monoliths */}
       {[
         { x: 0.0, w: 0.16, h: 0.54, slant: 0.05 },
         { x: 0.17, w: 0.13, h: 0.40, slant: -0.03 },
@@ -205,7 +206,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
       })}
 
       {/* Overhead Shattered-Glass Void Rift (OPEN AT FRAME 0 FOR TRUE LOOP) */}
-      <g transform={`translate(${width * 0.5}, ${height * 0.16}) scale(${voidScale})`}>
+      <g transform={`translate(${width * 0.5}, ${height * 0.16}) scale(${activeVoidScale})`}>
         <polygon
           points={`0,${-height * 0.085} ${width * 0.22},${-height * 0.045} ${width * 0.42},0 ${width * 0.24},${height * 0.055} 0,${height * 0.095} ${-width * 0.25},${height * 0.05} ${-width * 0.42},-4 ${-width * 0.21},${-height * 0.055}`}
           fill="#000000"
@@ -239,7 +240,7 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         );
       })}
 
-      {/* Perspective Carbon Street Floor */}
+      {/* Perspective Carbon Street + Backward-Spinning Sundial Plaza Clock */}
       <rect x={0} y={floorY} width={width} height={height - floorY} fill="#111315" />
       <polygon
         points={`${width * 0.36},${floorY} ${width * 0.64},${floorY} ${width * 0.92},${height} ${width * 0.08},${height}`}
@@ -248,8 +249,12 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         strokeWidth={2}
       />
       <line x1={0} y1={floorY} x2={width} y2={floorY} stroke="#E5E8EC" strokeWidth={3} />
+      <ellipse cx={width * 0.5} cy={height * 0.87} rx={width * 0.26} ry={height * 0.032} fill="none" stroke="#F4F5F7" strokeWidth={2} opacity={0.3} />
+      <g transform={`translate(${width * 0.5}, ${height * 0.87}) rotate(${clockAngle})`}>
+        <line x1={0} y1={0} x2={width * 0.2} y2={0} stroke="#FF003C" strokeWidth={3} opacity={0.65} />
+      </g>
 
-      {/* Left-Side Concrete Safe-Zone Bunker Wall (Shelter for rescued citizens & Kid) */}
+      {/* Left-Side Concrete Safe-Zone Bunker Wall */}
       <g>
         <polygon
           points={`0,${floorY - height * 0.12} ${width * 0.22},${floorY - height * 0.09} ${width * 0.24},${floorY + 12} 0,${floorY + 12}`}
@@ -260,7 +265,6 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         <line x1={width * 0.03} y1={floorY - height * 0.06} x2={width * 0.19} y2={floorY - height * 0.04} stroke="#7CF3FF" strokeWidth={3} opacity={0.75} />
       </g>
 
-      {/* Landing Impact Crack */}
       {quakeCrack && (
         <path
           d={`M ${width * 0.44} ${floorY} L ${width * 0.50} ${floorY + 34} L ${width * 0.46} ${floorY + 72} L ${width * 0.56} ${height}`}
@@ -270,7 +274,6 @@ export const CarbonyxWorld: React.FC<CarbonyxWorldProps> = ({
         />
       )}
 
-      {/* Dense Soot-Squalls */}
       {sootIntensity > 0 &&
         Array.from({ length: 32 }).map((_, i) => {
           const sx = ((i * 97 + frame * 28) % (width + 200)) - 100;
