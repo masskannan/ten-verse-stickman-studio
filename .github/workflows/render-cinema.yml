@@ -13,6 +13,7 @@ on:
           - arun60
           - carbonyx60
           - maxloop30
+          - newton30
       clip_url:
         description: 'Optional direct video/image URL from Telegram'
         required: false
@@ -74,6 +75,8 @@ jobs:
             npx remotion render src/index.ts TenVerseEp01Reels out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "maxloop30" ]; then
             npx remotion render src/index.ts TenVerseEp01MaxLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "newton30" ]; then
+            npx remotion render src/index.ts NewtonAppleLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
           else
             npx remotion render src/index.ts ReelAssembler out/ten_verse_output.mp4 --codec=h264 --crf=23
           fi
