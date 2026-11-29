@@ -17,27 +17,29 @@ export const BrokenLanternPart2_30s: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
 
-  // Part 2 spans 30s..60s (900 frames). Frame 0 matches SEAM_30S identically!
   const fComboEnd = 8 * fps;  // 240 (38s)
   const fFlight = 12 * fps;   // 360 (42s)
   const fRift = 22 * fps;     // 660 (52s)
   const fEnd = 30 * fps;      // 900 (60s)
 
-  const hit1F = 44;  // 31.47s
-  const hit2F = 78;  // 32.60s
-  const hit3F = 116; // 33.87s
+  const hit1F = 44;
+  const hit2F = 78;
+  const hit3F = 116;
   const inHitstop = (frame >= hit1F && frame <= hit1F + 3) || (frame >= hit2F && frame <= hit2F + 3) || (frame >= hit3F && frame <= hit3F + 4);
   const inSeamStart = frame < 10;
+
+  // Declared first so camera zoom & fight tilt read animF safely
+  const animF = inHitstop ? (frame <= hit1F + 3 ? hit1F : frame <= hit2F + 3 ? hit2F : hit3F) : frame;
 
   const traumaX = inHitstop ? Math.sin(frame * 3.7) * 14 : 0;
   const traumaY = inHitstop ? Math.cos(frame * 4.3) * 10 : 0;
   const fMult = inSeamStart || inHitstop ? 0 : 1;
+  const fightTilt = frame < fComboEnd
+    ? interpolate(animF, [0, hit1F, hit2F, hit3F, hit3F + 30], [0, -2.6, 2.8, -1.8, 0], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' })
+    : 0;
   const floatX = (Math.sin(frame * 0.043) * 4.5 + Math.cos(frame * 0.027) * 2.5) * fMult;
   const floatY = (Math.cos(frame * 0.039) * 4.0 + Math.sin(frame * 0.021) * 2.0) * fMult;
-  const fightTilt = frame < fComboEnd ? interpolate(animF, [0, hit1F, hit2F, hit3F, hit3F + 30], [0, -2.6, 2.8, -1.8, 0], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
   const floatRot = Math.sin(frame * 0.031) * 0.35 * fMult + fightTilt;
-
-  const animF = inHitstop ? (frame <= hit1F + 3 ? hit1F : frame <= hit2F + 3 ? hit2F : hit3F) : frame;
 
   const strikePose: Pose = { torsoLean: 36, hipY: -78, lShoulder: -70, lElbow: -20, rShoulder: 92, rElbow: -5, lHip: -40, lKnee: 35, rHip: 45, rKnee: 25 };
   const recoilPose: Pose = { torsoLean: -28, hipY: -84, lShoulder: -60, lElbow: -45, rShoulder: -40, rElbow: -50, lHip: -15, lKnee: 35, rHip: 28, rKnee: 45 };
