@@ -58,39 +58,12 @@ jobs:
           python3 scripts/mix_maxloop_sfx.py
           python3 scripts/mix_arun60_sfx.py
 
-      - name: Download Telegram Input Clip OR Generate Starter Plates
+      - name: Prepare Clips & Dynamic Manifest Audio
+        env:
+          CLIP_URL: ${{ inputs.clip_url }}
+          CLIP_TYPE: ${{ inputs.clip_type }}
         run: |
-          mkdir -p public/clips out
-          CLIP_URL="${{ inputs.clip_url }}"
-          CLIP_TYPE="${{ inputs.clip_type }}"
-          if [ -n "$CLIP_URL" ]; then
-            EXT="png"
-            [ "$CLIP_TYPE" = "video" ] && EXT="mp4"
-            curl -sSL "$CLIP_URL" -o "public/clips/tg_input.${EXT}"
-            python3 - "$CLIP_TYPE" "$EXT" << 'PY'
-import json, sys, subprocess
-ctype, ext = sys.argv[1], sys.argv[2]
-dur = 6.0
-if ctype == "video":
-    out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", f"public/clips/tg_input.{ext}"]).decode().strip()
-    dur = max(2.0, min(60.0, float(out)))
-manifest = {
-    "title": "THE 10-VERSE — TELEGRAM INPUT REEL",
-    "fps": 30,
-    "width": 1080,
-    "height": 1920,
-    "clips": [
-        { "src": f"clips/tg_input.{ext}", "type": ctype, "durationSec": dur, "zoomFrom": 1.0, "zoomTo": 1.14, "shake": 0.25, "flashOnEnter": True, "sfx": "cinema/shing_blade.wav" }
-    ]
-}
-with open("src/lore/reel_manifest.json", "w", encoding="utf-8") as f:
-    json.dump(manifest, f, indent=2)
-PY
-          elif [ ! -f public/clips/plate_01.png ]; then
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_01.png --frame=450
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_02.png --frame=1035
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_03.png --frame=1545
-          fi
+          python3 scripts/prepare_tg_clip.py
           python3 scripts/mix_manifest_sfx.py
 
       - name: Render Selected Composition
