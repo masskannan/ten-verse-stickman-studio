@@ -13,6 +13,18 @@ on:
           - arun60
           - carbonyx60
           - maxloop30
+      clip_url:
+        description: 'Optional direct video/image URL from Telegram'
+        required: false
+        default: ''
+      clip_type:
+        description: 'Clip type (image or video)'
+        required: false
+        default: 'image'
+      chat_id:
+        description: 'Optional Telegram Chat ID override'
+        required: false
+        default: ''
 
 concurrency:
   group: render-cinema-${{ github.ref }}
@@ -36,6 +48,40 @@ jobs:
       - name: Ensure Remotion Headless Browser
         run: npx remotion browser ensure
 
+      - name: Download Telegram Input Clip (if provided) & Update Manifest
+        run: |
+          mkdir -p public/clips out
+          CLIP_URL="${{ inputs.clip_url }}"
+          CLIP_TYPE="${{ inputs.clip_type }}"
+          if [ -n "$CLIP_URL" ]; then
+            EXT="png"
+            [ "$CLIP_TYPE" = "video" ] && EXT="mp4"
+            curl -sSL "$CLIP_URL" -o "public/clips/tg_input.${EXT}"
+            python3 - "$CLIP_TYPE" "$EXT" << 'PY'
+import json, sys, subprocess
+ctype, ext = sys.argv[1], sys.argv[2]
+dur = 6.0
+if ctype == "video":
+    out = subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", f"public/clips/tg_input.{ext}"]).decode().strip()
+    dur = max(2.0, min(60.0, float(out)))
+manifest = {
+    "title": "THE 10-VERSE — TELEGRAM INPUT REEL",
+    "fps": 30,
+    "width": 1080,
+    "height": 1920,
+    "clips": [
+        { "src": f"clips/tg_input.{ext}", "type": ctype, "durationSec": dur, "zoomFrom": 1.0, "zoomTo": 1.14, "shake": 0.25, "flashOnEnter": True, "sfx": "cinema/shing_blade.wav" }
+    ]
+}
+with open("src/lore/reel_manifest.json", "w", encoding="utf-8") as f:
+    json.dump(manifest, f, indent=2)
+PY
+          elif [ ! -f public/clips/plate_01.png ]; then
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_01.png --frame=450
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_02.png --frame=1035
+            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_03.png --frame=1545
+          fi
+
       - name: TypeScript QA Check
         run: npx tsc --noEmit
 
@@ -45,15 +91,6 @@ jobs:
           python3 scripts/mix_manifest_sfx.py
           python3 scripts/mix_maxloop_sfx.py
           python3 scripts/mix_arun60_sfx.py
-
-      - name: Generate Rich Starter Plates if public/clips is empty
-        run: |
-          mkdir -p public/clips out
-          if [ ! -f public/clips/plate_01.png ]; then
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_01.png --frame=450
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_02.png --frame=1035
-            npx remotion still src/index.ts TenVerseEp01Reels public/clips/plate_03.png --frame=1545
-          fi
 
       - name: Render Selected Composition
         run: |
@@ -82,7 +119,9 @@ jobs:
         env:
           TG_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TG_CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          OVERRIDE_CHAT: ${{ inputs.chat_id }}
         run: |
-          if [ -n "$TG_TOKEN" ] && [ -n "$TG_CHAT" ]; then
-            curl -sS -f -F "chat_id=$TG_CHAT" -F "video=@out/ten_verse_output.mp4" -F "caption=THE 10-VERSE (${{ inputs.mode }})" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
+          TARGET="${OVERRIDE_CHAT:-$TG_CHAT}"
+          if [ -n "$TG_TOKEN" ] && [ -n "$TARGET" ]; then
+            curl -sS -f -F "chat_id=$TARGET" -F "video=@out/ten_verse_output.mp4" -F "caption=THE 10-VERSE (${{ inputs.mode }})" "https://api.telegram.org/bot$TG_TOKEN/sendVideo"
           fi
