@@ -1,3 +1,4 @@
+import { DevInsideComputer } from './scenes/DevInsideComputer';
 import { ArunStackOverflowLoop60 } from './scenes/ArunStackOverflowLoop60';
 import { Episode01MaxLoop } from './scenes/Episode01MaxLoop';
 import { Episode01Loop45 } from './scenes/Episode01Loop45';
@@ -11,6 +12,14 @@ export const RemotionRoot: React.FC = () => {
       <Composition
         id="ArunStackOverflowLoop60"
         component={ArunStackOverflowLoop60}
+        durationInFrames={1800}
+        fps={30}
+        width={1080}
+        height={1920}
+      />
+      <Composition
+        id="DevInsideComputer"
+        component={DevInsideComputer}
         durationInFrames={1800}
         fps={30}
         width={1080}

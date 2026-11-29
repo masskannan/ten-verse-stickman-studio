@@ -143,3 +143,10 @@ save_wav("glass_shatter.wav", gen_glass_shatter())
 save_wav("punch_heavy.wav", gen_punch())
 save_wav("heartbeat_deep.wav", gen_heartbeat())
 print("CC0_SFX_INSTALLED_OK")
+
+os.makedirs("public/audio", exist_ok=True)
+import shutil
+shutil.copyfile(os.path.join(CINEMA_DIR, "sub_tension_bed.wav"), "public/audio/hum.wav")
+shutil.copyfile(os.path.join(CINEMA_DIR, "crater_boom.wav"), "public/audio/crash.wav")
+shutil.copyfile(os.path.join(CINEMA_DIR, "heartbeat_deep.wav"), "public/audio/heartbeat.wav")
+print("DEV_AUDIO_PLACEHOLDERS_READY")
