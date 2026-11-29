@@ -34,7 +34,8 @@ export const BrokenLanternPart2_30s: React.FC = () => {
   const fMult = inSeamStart || inHitstop ? 0 : 1;
   const floatX = (Math.sin(frame * 0.043) * 4.5 + Math.cos(frame * 0.027) * 2.5) * fMult;
   const floatY = (Math.cos(frame * 0.039) * 4.0 + Math.sin(frame * 0.021) * 2.0) * fMult;
-  const floatRot = Math.sin(frame * 0.031) * 0.35 * fMult;
+  const fightTilt = frame < fComboEnd ? interpolate(animF, [0, hit1F, hit2F, hit3F, hit3F + 30], [0, -2.6, 2.8, -1.8, 0], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
+  const floatRot = Math.sin(frame * 0.031) * 0.35 * fMult + fightTilt;
 
   const animF = inHitstop ? (frame <= hit1F + 3 ? hit1F : frame <= hit2F + 3 ? hit2F : hit3F) : frame;
 
