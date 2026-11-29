@@ -9,6 +9,7 @@ import { Composition } from 'remotion';
 import { Episode01Carbonyx } from './scenes/Episode01Carbonyx';
 import { NewtonAppleLoop } from './scenes/NewtonAppleLoop';
 import { CoffeeLoop15 } from './scenes/CoffeeLoop15';
+import { CarbonyxShortfilm60 } from './scenes/CarbonyxShortfilm60';
 
 const reelFrames = Math.max(30, Math.round(reelManifest.clips.reduce((a, c) => a + c.durationSec, 0) * reelManifest.fps));
 
@@ -87,6 +88,7 @@ export const RemotionRoot: React.FC = () => {
         width={1080}
         height={1920}
       />
-</>
+      <Composition id="CarbonyxShortfilm60" component={CarbonyxShortfilm60} durationInFrames={1800} fps={30} width={1080} height={1920} />
+    </>
   );
 };
