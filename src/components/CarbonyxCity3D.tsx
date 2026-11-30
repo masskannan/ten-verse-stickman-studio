@@ -1,8 +1,33 @@
 import React from 'react';
-import { AbsoluteFill, interpolate } from 'remotion';
+import { AbsoluteFill } from 'remotion';
 import { carbonyxTheme } from '../theme/carbonyxTheme';
 
-const { colors, ease } = carbonyxTheme;
+const { colors } = carbonyxTheme;
+
+export const SvgCinemaDefs: React.FC = () => (
+  <defs>
+    <filter id="glowCyan" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="glowAmber" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="7" result="blur" />
+      <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+    </filter>
+    <filter id="cloudBlur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="24" />
+    </filter>
+    <radialGradient id="lampSoftCone" cx="50%" cy="0%" r="100%">
+      <stop offset="0%" stopColor={colors.amber} stopOpacity="0.34" />
+      <stop offset="65%" stopColor={colors.amber} stopOpacity="0.08" />
+      <stop offset="100%" stopColor={colors.amber} stopOpacity="0" />
+    </radialGradient>
+    <linearGradient id="horizonHaze" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stopColor={colors.steelBlue} stopOpacity="0" />
+      <stop offset="100%" stopColor={colors.steelBlue} stopOpacity="0.32" />
+    </linearGradient>
+  </defs>
+);
 
 export const BgMesh: React.FC<{ frame: number }> = ({ frame }) => {
   const d1 = Math.sin(frame / 55) * 50;
@@ -15,115 +40,123 @@ export const BgMesh: React.FC<{ frame: number }> = ({ frame }) => {
   );
 };
 
-export const PartingClouds: React.FC<{ progress: number }> = ({ progress }) => {
-  const split = interpolate(progress, [0, 1], [0, 480], { easing: ease.inOut, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const op = interpolate(progress, [0, 0.85, 1], [0.92, 0.55, 0], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  return (
-    <g opacity={op}>
-      {/* Left Cloud Bank */}
-      <g transform={`translate(${-split}, 0)`}>
-        <ellipse cx={240} cy={460} rx={320} ry={110} fill="#64748B" opacity={0.55} />
-        <ellipse cx={160} cy={520} rx={260} ry={95} fill="#94A3B8" opacity={0.45} />
-        <ellipse cx={330} cy={760} rx={290} ry={90} fill="#475569" opacity={0.5} />
-      </g>
-      {/* Right Cloud Bank */}
-      <g transform={`translate(${split}, 0)`}>
-        <ellipse cx={840} cy={480} rx={330} ry={115} fill="#64748B" opacity={0.55} />
-        <ellipse cx={920} cy={540} rx={250} ry={90} fill="#94A3B8" opacity={0.45} />
-        <ellipse cx={760} cy={790} rx={280} ry={88} fill="#475569" opacity={0.5} />
-      </g>
-    </g>
-  );
-};
-
-export const LivingCarbonyxStreet: React.FC<{ floatX: number; floatY: number; frame: number; width: number; height: number }> = ({
-  floatX,
-  floatY,
-  frame,
-  width,
-  height,
-}) => {
+export const LivingCarbonyxStreet: React.FC<{
+  floatX: number; floatY: number; frame: number; width: number; height: number; scrollY?: number;
+}> = ({ floatX, floatY, frame, width, height, scrollY = 0 }) => {
   const steamOffset = (frame * 1.4) % 140;
-  const trafficX = (frame * 14) % 1200;
   const sway = Math.sin(frame * 0.05) * 6;
-  const lampFlicker = 0.78 + 0.22 * Math.abs(Math.sin(frame * 0.43));
+  const lampFlicker = 0.8 + 0.2 * Math.abs(Math.sin(frame * 0.43));
+  const sy = scrollY % 1800;
 
   return (
     <g>
-      {/* Distant Towers + Hanging Wall Creepers */}
-      <g transform={`translate(${floatX * 0.4}, ${floatY * 0.4})`}>
+      <SvgCinemaDefs />
+      {/* Asymmetric Skyline + Overhead Power Cables + Hanging Vines */}
+      <g transform={`translate(${floatX * 0.4}, ${floatY * 0.4 + sy})`}>
         <polygon points="0,120 340,420 340,1460 0,1600" fill={colors.towerDark} />
         <polygon points="1080,100 740,420 740,1460 1080,1600" fill={colors.slateTeal} />
-        <rect x={360} y={380} width={160} height={1080} fill="#111A2E" />
-        <rect x={540} y={320} width={180} height={1140} fill="#162238" />
-        <rect x={380} y={540} width={120} height={36} rx={6} fill={colors.bg} stroke={colors.heroCyan} strokeWidth={2.5} opacity={0.7} />
-        <text x={440} y={565} textAnchor="middle" fill={colors.heroCyan} fontSize={18} fontFamily="monospace" opacity={0.85}>DIM-01</text>
+        <rect x={355} y={420} width={165} height={1040} fill="#111A2E" />
+        <rect x={540} y={280} width={185} height={1180} fill="#162238" />
+        {/* Rooftop Antennas */}
+        <line x1={435} y1={420} x2={435} y2={340} stroke="#475569" strokeWidth={4} />
+        <circle cx={435} cy={340} r={4} fill={colors.threatRed} opacity={frame % 30 < 15 ? 0.9 : 0.2} />
+        {/* Overhead Power Cables */}
+        <path d="M 180 580 Q 450 640 760 540" fill="none" stroke="#0F172A" strokeWidth={3} opacity={0.75} />
+        <path d="M 180 610 Q 450 680 760 570" fill="none" stroke="#0F172A" strokeWidth={2.5} opacity={0.65} />
+        {/* Perspective-Aligned DIM-01 Neon Sign */}
+        <g transform="translate(382, 540) skewY(-4)">
+          <rect x={0} y={0} width={116} height={34} rx={5} fill={colors.bg} stroke={colors.heroCyan} strokeWidth={2.2} filter="url(#glowCyan)" />
+          <text x={58} y={23} textAnchor="middle" fill={colors.heroCyan} fontSize={18} fontFamily="monospace">DIM-01</text>
+        </g>
         {Array.from({ length: 6 }).map((_, r) => (
           <g key={r}>
-            <rect x={390} y={620 + r * 115} width={34} height={44} rx={3} fill={r % 2 === 0 ? colors.amber : '#334155'} opacity={0.35} />
-            <rect x={575} y={390 + r * 125} width={38} height={48} rx={3} fill={r % 3 === 0 ? colors.amber : '#334155'} opacity={0.32} />
+            <rect x={390} y={620 + r * 115} width={34} height={44} rx={3} fill={r % 2 === 0 ? colors.amber : '#334155'} opacity={r % 2 === 0 ? 0.42 : 0.22} />
+            <rect x={575} y={360 + r * 125} width={38} height={48} rx={3} fill={r % 3 === 0 ? colors.amber : '#334155'} opacity={r % 3 === 0 ? 0.38 : 0.22} />
           </g>
         ))}
-        {/* Hanging Creepers & Rooftop Vines */}
-        <path d={`M 360 380 Q ${410 + sway} 450 400 540`} fill="none" stroke={colors.emerald} strokeWidth={6} strokeLinecap="round" opacity={0.8} />
-        <path d={`M 540 320 Q ${575 - sway} 410 560 510`} fill="none" stroke={colors.emerald} strokeWidth={6} strokeLinecap="round" opacity={0.8} />
-        <path d="M 360 380 Q 410 345 455 385 Q 490 355 520 380" fill="none" stroke={colors.emerald} strokeWidth={10} strokeLinecap="round" />
-        <path d="M 540 320 Q 600 280 650 325 Q 690 295 720 320" fill="none" stroke={colors.emerald} strokeWidth={10} strokeLinecap="round" />
+        {/* Organic Hanging Creepers */}
+        <path d={`M 360 420 Q ${405 + sway} 495 395 570`} fill="none" stroke={colors.emerald} strokeWidth={4} strokeLinecap="round" opacity={0.8} />
+        <circle cx={395} cy={570} r={5} fill={colors.emerald} />
+        <path d={`M 545 280 Q ${580 - sway} 375 568 465`} fill="none" stroke={colors.emerald} strokeWidth={4} strokeLinecap="round" opacity={0.8} />
+        <circle cx={568} cy={465} r={5} fill={colors.emerald} />
+        {/* Horizon Depth Fog */}
+        <rect x={0} y={1080} width={width} height={380} fill="url(#horizonHaze)" />
       </g>
 
-      {/* Swaying Sidewalk Trees (Left & Right) */}
-      <g>
-        <path d="M 110 1480 L 118 1240" stroke="#1E293B" strokeWidth={18} strokeLinecap="round" />
-        <circle cx={115 + sway} cy={1200} r={58} fill={colors.emerald} opacity={0.42} />
-        <circle cx={75 + sway * 0.7} cy={1230} r={42} fill="#047857" opacity={0.55} />
-        <path d="M 965 1480 L 958 1250" stroke="#1E293B" strokeWidth={16} strokeLinecap="round" />
-        <circle cx={960 - sway} cy={1210} r={54} fill={colors.emerald} opacity={0.38} />
-      </g>
+      {/* Branched Sidewalk Trees (only when grounded) */}
+      {scrollY === 0 && (
+        <>
+          <g>
+            <path d="M 110 1480 L 116 1255 M 114 1330 L 82 1275 M 115 1300 L 146 1245" stroke="#1E293B" strokeWidth={12} strokeLinecap="round" />
+            <circle cx={116 + sway} cy={1210} r={46} fill={colors.emerald} opacity={0.45} />
+            <circle cx={82 + sway * 0.7} cy={1245} r={34} fill="#047857" opacity={0.55} />
+            <circle cx={146 + sway * 0.8} cy={1228} r={32} fill="#059669" opacity={0.5} />
+            <path d="M 965 1480 L 958 1265 M 960 1335 L 928 1280" stroke="#1E293B" strokeWidth={11} strokeLinecap="round" />
+            <circle cx={958 - sway} cy={1220} r={44} fill={colors.emerald} opacity={0.42} />
+            <circle cx={928 - sway * 0.7} cy={1255} r={30} fill="#047857" opacity={0.52} />
+          </g>
 
-      {/* Volumetric Amber Streetlamp */}
-      <g>
-        <line x1={210} y1={1480} x2={210} y2={1060} stroke="#334155" strokeWidth={12} />
-        <line x1={210} y1={1060} x2={285} y2={1060} stroke="#334155" strokeWidth={8} />
-        <circle cx={285} cy={1070} r={16} fill={colors.amber} opacity={lampFlicker} />
-        <polygon points="285,1080 140,1490 430,1490" fill={colors.amber} opacity={0.11 * lampFlicker} />
-      </g>
+          {/* Streetlamp with Pedestal + Soft Radial Cone + Anamorphic Streak */}
+          <g>
+            <rect x={198} y={1460} width={24} height={22} rx={3} fill="#1E293B" />
+            <line x1={210} y1={1462} x2={210} y2={1060} stroke="#334155" strokeWidth={11} />
+            <line x1={210} y1={1060} x2={285} y2={1060} stroke="#334155" strokeWidth={8} />
+            <polygon points="285,1072 130,1520 440,1520" fill="url(#lampSoftCone)" opacity={lampFlicker} />
+            <circle cx={285} cy={1070} r={14} fill={colors.amber} opacity={lampFlicker} filter="url(#glowAmber)" />
+            <line x1={210} y1={1070} x2={360} y2={1070} stroke={colors.amber} strokeWidth={2.5} opacity={0.38 * lampFlicker} />
+          </g>
 
-      {/* Distant Traffic Streaks */}
-      <line x1={trafficX - 180} y1={1415} x2={trafficX - 80} y2={1415} stroke={colors.amber} strokeWidth={4} opacity={0.45} />
-      <line x1={1200 - trafficX} y1={1435} x2={1280 - trafficX} y2={1435} stroke={colors.threatRed} strokeWidth={4} opacity={0.38} />
+          {/* Sidewalk Curb + Wet Asphalt + Puddle Mirror Reflection */}
+          <rect x={0} y={1460} width={width} height={24} fill="#1E293B" />
+          <rect x={0} y={1484} width={width} height={height - 1484} fill={colors.asphalt} />
+          {[-220, -110, 0, 110, 220].map((dx, i) => (
+            <polygon key={i} points={`${520 + dx * 0.5},1500 ${560 + dx * 0.5},1500 ${575 + dx},1660 ${505 + dx},1660`} fill="#334155" opacity={0.32} />
+          ))}
+          <ellipse cx={540} cy={1620} rx={360} ry={48} fill="#0F172A" stroke="#334155" strokeWidth={2} opacity={0.8} />
+          {/* Reflected Streetlamp & DIM-01 Glow inside Puddle */}
+          <ellipse cx={300} cy={1618} rx={48} ry={12} fill={colors.amber} opacity={0.18 * lampFlicker} />
+          <ellipse cx={450} cy={1626} rx={52} ry={9} fill={colors.heroCyan} opacity={0.14} />
 
-      {/* Street-View Perspective Sidewalk Curb + Crosswalk + Wet Asphalt */}
-      <rect x={0} y={1460} width={width} height={24} fill="#1E293B" />
-      <rect x={0} y={1484} width={width} height={height - 1484} fill={colors.asphalt} />
-      {/* Perspective Crosswalk Stripes */}
-      {[-220, -110, 0, 110, 220].map((dx, i) => (
-        <polygon key={i} points={`${520 + dx * 0.5},1500 ${560 + dx * 0.5},1500 ${575 + dx},1660 ${505 + dx},1660`} fill="#334155" opacity={0.35} />
-      ))}
-      <ellipse cx={540} cy={1620} rx={340} ry={45} fill="#1E293B" opacity={0.55} />
+          {/* Multi-puff Steam Vent */}
+          {[0, 1, 2].map((p) => {
+            const sOff = (steamOffset + p * 45) % 140;
+            return <circle key={p} cx={190 + p * 6} cy={1470 - sOff} r={18 + sOff * 0.2} fill="#94A3B8" opacity={Math.max(0, 0.14 - sOff * 0.001)} />;
+          })}
+        </>
+      )}
 
-      {/* Steam Vent & Rain */}
-      <circle cx={190} cy={1470 - steamOffset} r={26 + steamOffset * 0.2} fill="#94A3B8" opacity={Math.max(0, 0.14 - steamOffset * 0.001)} />
-      <g opacity={0.28}>
+      {/* Rain + Ground Splash V-Marks */}
+      <g opacity={0.32}>
         {Array.from({ length: 30 }).map((_, i) => {
           const rx = (i * 39 + frame * 5) % width;
           const ry = (i * 93 + frame * 36) % height;
-          return <line key={i} x1={rx} y1={ry} x2={rx - 10} y2={ry + 46} stroke="#94A3B8" strokeWidth={2} strokeLinecap="round" />;
+          return (
+            <g key={i}>
+              <line x1={rx} y1={ry} x2={rx - 10} y2={ry + 44} stroke="#94A3B8" strokeWidth={1.8} strokeLinecap="round" />
+              {scrollY === 0 && ry > 1475 && ry < 1560 && (
+                <path d={`M ${rx - 8} ${ry + 38} L ${rx} ${ry + 44} L ${rx + 8} ${ry + 38}`} fill="none" stroke="#94A3B8" strokeWidth={1.5} opacity={0.45} />
+              )}
+            </g>
+          );
         })}
       </g>
     </g>
   );
 };
 
-export const CinemaOverlays: React.FC<{ frame: number }> = ({ frame }) => {
-  const noise = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E")`;
+export const CinemaOverlays: React.FC<{ frame: number; rgbSplit?: boolean }> = ({ frame, rgbSplit = false }) => {
+  const noise = `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")`;
   return (
     <>
+      {rgbSplit && (
+        <AbsoluteFill style={{ pointerEvents: 'none', boxShadow: 'inset 8px 0 0 rgba(255,0,60,0.35), inset -8px 0 0 rgba(0,245,212,0.35)' }} />
+      )}
       <AbsoluteFill style={{ pointerEvents: 'none' }}>
-        <AbsoluteFill style={{ backgroundColor: colors.steelBlue, mixBlendMode: 'soft-light', opacity: 0.22 }} />
-        <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.14), transparent 24%, transparent 72%, rgba(0,0,0,0.34))' }} />
+        <AbsoluteFill style={{ backgroundColor: colors.steelBlue, mixBlendMode: 'soft-light', opacity: 0.2 }} />
+        <AbsoluteFill style={{ background: 'linear-gradient(180deg, rgba(0,0,0,0.12), transparent 24%, transparent 74%, rgba(0,0,0,0.3))' }} />
       </AbsoluteFill>
-      <AbsoluteFill style={{ pointerEvents: 'none', backgroundImage: noise, backgroundSize: '220px', backgroundPosition: `${(frame * 7) % 220}px ${(frame * 13) % 220}px`, opacity: 0.055, mixBlendMode: 'overlay' }} />
-      <AbsoluteFill style={{ pointerEvents: 'none', background: 'radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.44) 100%)' }} />
+      <AbsoluteFill style={{ pointerEvents: 'none', backgroundImage: noise, backgroundSize: '220px', backgroundPosition: `${(frame * 7) % 220}px ${(frame * 13) % 220}px`, opacity: 0.075, mixBlendMode: 'screen' }} />
+      <AbsoluteFill style={{ pointerEvents: 'none', background: 'radial-gradient(ellipse at center, transparent 56%, rgba(0,0,0,0.36) 100%)' }} />
     </>
   );
 };
