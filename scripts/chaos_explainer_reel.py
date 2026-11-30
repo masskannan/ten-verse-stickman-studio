@@ -9,7 +9,7 @@ TOTAL = 60 * FPS
 def fonts():
     p = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
     if Path(p).exists():
-        return ImageFont.truetype(p, 64), ImageFont.truetype(p, 36), ImageFont.truetype(p, 26)
+        return ImageFont.truetype(p, 62), ImageFont.truetype(p, 35), ImageFont.truetype(p, 26)
     d = ImageFont.load_default()
     return d, d, d
 
@@ -18,8 +18,8 @@ def hud(dr, ch, title, sub, f1, f2, f3, bot=""):
     dr.text((W // 2, 275), title, fill=(255, 255, 255), font=f1, anchor="mm")
     dr.text((W // 2, 355), sub, fill=(195, 208, 222), font=f2, anchor="mm")
     if bot:
-        dr.text((W // 2, 1470), bot, fill=(255, 200, 90), font=f2, anchor="mm")
-    dr.text((W // 2, 1560), "@tech_with_kanna", fill=(110, 125, 145), font=f3, anchor="mm")
+        dr.text((W // 2, 1465), bot, fill=(255, 200, 90), font=f2, anchor="mm", align="center")
+    dr.text((W // 2, 1575), "@tech_with_kanna", fill=(115, 130, 150), font=f3, anchor="mm")
 
 def make_wav(out_wav: Path):
     sr, n = 48000, 48000 * 60
@@ -40,21 +40,20 @@ def make_wav(out_wav: Path):
         wf.writeframes(np.column_stack((pcm, pcm)).tobytes())
 
 def rk4_dp(th1, th2, w1, w2, dt=0.045):
-    g, L1, L2 = 9.81, 1.0, 1.0
+    g = 9.81
     def deriv(a1, a2, v1, v2):
-        d = a1 - a2
-        den1 = 2 - np.cos(d) ** 2
-        aa1 = (-g * 2 * np.sin(a1) - g * np.sin(a1 - 2 * a2) - 2 * np.sin(d) * (v2**2 + v1**2 * np.cos(d))) / den1
-        aa2 = (2 * np.sin(d) * (v1**2 * 2 + g * 2 * np.cos(a1) + v2**2 * np.cos(d))) / den1
+        d = a1 - a2; den1 = 2 - np.cos(d) ** 2
+        aa1 = (-g*2*np.sin(a1) - g*np.sin(a1-2*a2) - 2*np.sin(d)*(v2**2 + v1**2*np.cos(d))) / den1
+        aa2 = (2*np.sin(d)*(v1**2*2 + g*2*np.cos(a1) + v2**2*np.cos(d))) / den1
         return v1, v2, aa1, aa2
     k1 = deriv(th1, th2, w1, w2)
     k2 = deriv(th1+0.5*dt*k1[0], th2+0.5*dt*k1[1], w1+0.5*dt*k1[2], w2+0.5*dt*k1[3])
     k3 = deriv(th1+0.5*dt*k2[0], th2+0.5*dt*k2[1], w1+0.5*dt*k2[2], w2+0.5*dt*k2[3])
     k4 = deriv(th1+dt*k3[0], th2+dt*k3[1], w1+dt*k3[2], w2+dt*k3[3])
-    return (th1 + dt*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6, th2 + dt*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6,
-            w1 + dt*(k1[2]+2*k2[2]+2*k3[2]+k4[2])/6, w2 + dt*(k1[3]+2*k2[3]+2*k3[3]+k4[3])/6)
+    return (th1+dt*(k1[0]+2*k2[0]+2*k3[0]+k4[0])/6, th2+dt*(k1[1]+2*k2[1]+2*k3[1]+k4[1])/6,
+            w1+dt*(k1[2]+2*k2[2]+2*k3[2]+k4[2])/6, w2+dt*(k1[3]+2*k2[3]+2*k3[3]+k4[3])/6)
 
-def gen_attractor(kind, steps=4500):
+def gen_attractor(kind, steps=4200):
     pts = np.zeros((steps, 3))
     if kind == "halvorsen":
         x, y, z, a, dt = -1.48, -1.51, 2.04, 1.89, 0.006
@@ -66,98 +65,87 @@ def gen_attractor(kind, steps=4500):
         for i in range(steps):
             dx = 10*(y - x); dy = x*(28 - z) - y; dz = x*y - (8/3)*z
             x += dx*dt; y += dy*dt; z += dz*dt; pts[i] = [x, y, z - 24]
-    pts /= (np.max(np.abs(pts)) + 1e-6)
-    return pts
+    return pts / (np.max(np.abs(pts)) + 1e-6)
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--out", default="out/chaos_explainer.mp4")
-    args = ap.parse_args()
-    Path(args.out).parent.mkdir(parents=True, exist_ok=True)
-    wav_p = Path(args.out).with_suffix(".wav")
-    make_wav(wav_p)
-    f1, f2, f3 = fonts()
-
+    ap = argparse.ArgumentParser(); ap.add_argument("--out", default="out/chaos_explainer.mp4")
+    args = ap.parse_args(); Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+    wav_p = Path(args.out).with_suffix(".wav"); make_wav(wav_p); f1, f2, f3 = fonts()
     cmd = ["ffmpeg", "-y", "-f", "rawvideo", "-vcodec", "rawvideo", "-s", f"{W}x{H}", "-pix_fmt", "rgb24",
            "-r", str(FPS), "-i", "-", "-i", str(wav_p), "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
            "-vf", "format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709",
            "-color_trc", "bt709", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", args.out]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    cx, cy = W // 2, 920
-
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE); cx, cy = W // 2, 920
     th1 = np.array([2.35, 2.3502]); th2 = np.array([2.55, 2.55]); w1 = np.zeros(2); w2 = np.zeros(2)
     trail = Image.new("RGB", (W, H), (0, 0, 0)); prev = None
-    hal_pts = gen_attractor("halvorsen", 4200)
-    lor_pts = gen_attractor("lorenz", 4200)
-    r_vals = np.linspace(2.4, 3.99, 450)
+    hal_pts, lor_pts = gen_attractor("halvorsen"), gen_attractor("lorenz")
+    r_vals = np.linspace(2.4, 3.99, 540)
 
     for f in range(TOTAL):
         if f < 360:
             trail = Image.eval(trail, lambda v: max(0, int(v * 0.96)))
             th1, th2, w1, w2 = rk4_dp(th1, th2, w1, w2)
-            x1 = cx + 195 * np.sin(th1); y1 = cy - 60 + 195 * np.cos(th1)
-            x2 = x1 + 195 * np.sin(th2); y2 = y1 + 195 * np.cos(th2)
+            x1 = cx + 225 * np.sin(th1); y1 = cy - 70 + 225 * np.cos(th1)
+            x2 = x1 + 225 * np.sin(th2); y2 = y1 + 225 * np.cos(th2)
             td = ImageDraw.Draw(trail)
             if prev is not None:
-                td.line([prev[0], (float(x2[0]), float(y2[0]))], fill=(0, 245, 212), width=6)
-                td.line([prev[1], (float(x2[1]), float(y2[1]))], fill=(255, 0, 60), width=5)
+                td.line([prev[0], (float(x2[0]), float(y2[0]))], fill=(0, 245, 212), width=7)
+                td.line([prev[1], (float(x2[1]), float(y2[1]))], fill=(255, 0, 60), width=6)
             prev = [(float(x2[0]), float(y2[0])), (float(x2[1]), float(y2[1]))]
             img = trail.copy(); dr = ImageDraw.Draw(img)
             for i, col in enumerate([(0, 245, 212), (255, 0, 60)]):
-                dr.line([(cx, cy - 60), (float(x1[i]), float(y1[i])), (float(x2[i]), float(y2[i]))], fill=col, width=4)
-                dr.ellipse([x2[i]-7, y2[i]-7, x2[i]+7, y2[i]+7], fill=(255, 255, 255))
-            sub = "SAME MATH · 0.0001° APART" if f < 165 else "0.0001° DIFFERENCE → TOTAL CHAOS"
-            hud(dr, "1/4 · THE BUTTERFLY SPARK", "CHAOS THEORY", sub, f1, f2, f3, "0.506127 vs 0.506000")
-
+                dr.line([(cx, cy - 70), (float(x1[i]), float(y1[i])), (float(x2[i]), float(y2[i]))], fill=col, width=4)
+                dr.ellipse([x2[i]-8, y2[i]-8, x2[i]+8, y2[i]+8], fill=(255, 255, 255))
+            sub = "0.0001° APART... WAIT FOR THE SPLIT" if f < 165 else "ONE TINY SPARK → TOTAL CHAOS"
+            hud(dr, "1/4 · WATCH CLOSELY", "CHAOS THEORY", sub, f1, f2, f3, "0.506127 vs 0.506000")
         elif f < 810:
-            k = f - 360
-            img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
+            k = f - 360; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
             max_i = max(1, int((k / 450.0) * len(r_vals)))
             for i in range(max_i):
                 r = r_vals[i]; x = 0.5
                 for _ in range(40): x = r * x * (1 - x)
-                px = int(120 + (i / len(r_vals)) * 840)
+                px = int(W - (i / len(r_vals)) * W)
                 for _ in range(18):
-                    x = r * x * (1 - x)
-                    py = int(1240 - x * 620)
-                    dr.point((px, py), fill=(255, int(130 + 110 * x), 50))
-            lbl = "ORDER SPLITS: 1 → 2 → 4 → 8 → FRACTAL" if k > 150 else "ONE EQUATION: x = r · x(1 - x)"
-            hud(dr, "2/4 · HOW ORDER BREAKS", "BIFURCATION", lbl, f1, f2, f3, "Feigenbaum Ratio δ = 4.6692")
-
+                    x = r * x * (1 - x); py = int(1280 - x * 680)
+                    dr.rectangle([px-1, py-1, px+1, py+1], fill=(255, int(145 + 100 * x), 55))
+            lbl = "ORDER SPLITS: 1 → 2 → 4 → 8 → FRACTAL" if k > 150 else "HOW ONE LINE BREAKS INTO CHAOS"
+            hud(dr, "2/4 · RIGHT TO LEFT", "BIFURCATION", lbl, f1, f2, f3, "Feigenbaum Ratio δ = 4.6692")
         elif f < 1350:
-            k = f - 810
-            img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
-            pts = hal_pts if k < 270 else lor_pts
-            ang = k * 0.025
-            ca, sa = math.cos(ang), math.sin(ang)
+            k = f - 810; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
+            pts = hal_pts if k < 270 else lor_pts; ang = k * 0.025; ca, sa = math.cos(ang), math.sin(ang)
             n_draw = min(len(pts), 600 + (k % 270) * 14)
-            proj = []
-            for p in pts[:n_draw]:
-                rx = p[0] * ca - p[2] * sa
-                ry = p[1]
-                proj.append((cx + rx * 380, cy + ry * 380))
+            proj = [(cx + (p[0]*ca - p[2]*sa)*460, cy + p[1]*460) for p in pts[:n_draw]]
             for i in range(1, len(proj), 2):
-                c = (int(40 + 210 * (i / len(proj))), int(220 - 150 * (i / len(proj))), 245) if k < 270 else (255, int(60 + 180 * (i / len(proj))), int(220 - 140 * (i / len(proj))))
+                c = (int(40+210*(i/len(proj))), int(220-150*(i/len(proj))), 245) if k < 270 else (255, int(60+180*(i/len(proj))), int(220-140*(i/len(proj))))
                 dr.line([proj[i-1], proj[i]], fill=c, width=3)
             name = "HALVORSEN ATTRACTOR (3D)" if k < 270 else "LORENZ BUTTERFLY (1963)"
             hud(dr, "3/4 · HIDDEN GEOMETRY", name, "CHAOS IS NOT RANDOM", f1, f2, f3, "Invisible Mathematical Order")
-
         else:
-            k = f - 1350
-            img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
-            cards = [("WEATHER", "7-DAY PREDICTION LIMIT", (0, 245, 212)),
-                     ("HEARTBEAT", "ARRHYTHMIA DETECTION", (255, 0, 60)),
-                     ("MARKETS", "NONLINEAR CRASH WAVES", (255, 183, 3))]
-            idx = min(2, k // 120)
-            t_lbl, s_lbl, col = cards[idx]
-            pts = [(140 + j * 16, cy + math.sin(j * 0.25 + k * 0.22) * (90 + 60 * math.sin(j * 0.09))) for j in range(51)]
-            dr.line(pts, fill=col, width=6)
-            bot = "ONE TINY CHOICE TODAY → DIFFERENT UNIVERSE" if k >= 330 else s_lbl
+            k = f - 1350; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
+            idx = min(2, k // 135); xs = list(range(0, W + 16, 16))
+            if idx == 0:
+                p1 = [(x, cy + math.sin((x + k*18)*0.014)*85) for x in xs]
+                p2 = [(x, cy + math.sin((x + k*18)*0.014)*85 + max(0, (W - x)/W - 0.35)*260*math.sin(x*0.03)) for x in xs]
+                dr.line(p1, fill=(0, 245, 212), width=6); dr.line(p2, fill=(255, 0, 60), width=5)
+                t_lbl, s_lbl = "WEATHER", "7-DAY PREDICTION LIMIT"
+            elif idx == 1:
+                pts = []
+                for x in xs:
+                    ph = ((x + k * 22) % 240) / 240.0
+                    spk = -240 if 0.46 < ph < 0.51 else (110 if 0.51 <= ph < 0.56 else 0)
+                    jit = math.sin(x * 0.12 + k) * 55 if x < 540 else 0
+                    pts.append((x, cy + spk + jit))
+                dr.line(pts, fill=(255, 0, 60), width=6)
+                t_lbl, s_lbl = "HEARTBEAT", "ARRHYTHMIA DETECTION"
+            else:
+                pts = [(x, cy + 90 - (x/W)*160 + math.sin((x + k*20)*0.03)*65 + (140 if x < 420 else 0)) for x in xs]
+                dr.line(pts, fill=(255, 183, 3), width=6)
+                t_lbl, s_lbl = "MARKETS", "NONLINEAR CRASH WAVES"
+            bot = "ONE TINY CHOICE TODAY\nCHANGES EVERYTHING" if k >= 340 else s_lbl
             hud(dr, "4/4 · CHAOS IN YOUR LIFE", t_lbl, "POWERED BY CHAOS THEORY", f1, f2, f3, bot)
-
         proc.stdin.write(img.tobytes())
     proc.stdin.close(); proc.wait(); wav_p.unlink(missing_ok=True)
-    print(f"CHAOS_EXPLAINER_OK: {args.out}")
+    print(f"CHAOS_EXPLAINER_V2_OK: {args.out}")
 
 if __name__ == "__main__":
     main()
