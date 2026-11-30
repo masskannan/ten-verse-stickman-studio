@@ -40,15 +40,15 @@ def make_wav(out_wav: Path):
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes(np.column_stack((pcm, pcm)).tobytes())
     beats = [
-        (200, "Two identical pendulums. Separated by zero point zero zero zero one degrees. Watch closely."),
+        (200, "Can a tiny change create total chaos? Watch two pendulums separated by just zero point zero zero zero one two seven."),
         (5600, "One tiny spark creates total chaos."),
         (12200, "How does order break? Watch one equation split into two, four, eight, and fracture into chaos. Nature repeats this ratio everywhere."),
         (27200, "Yet chaos is not random. In three dimensions, it traces hidden geometry, like the Halvorsen flower,"),
         (36200, "and the famous nineteen sixty-three Lorenz butterfly."),
-        (45200, "This math limits weather forecasts to seven days."),
-        (49600, "It detects irregular heartbeats before failure."),
-        (54000, "And drives sudden market crashes."),
-        (56800, "One tiny choice today changes everything.")
+        (45200, "This same math explains why weather predictability fades over time."),
+        (49600, "Researchers study it in heart rhythm complexity."),
+        (54000, "And in market complexity, where small shifts amplify."),
+        (56800, "The world is more complex than it looks. Follow Tech with Kanna for more science.")
     ]
     ins, filts = ["-i", str(bed_wav)], []
     for idx, (ms, line) in enumerate(beats):
@@ -127,7 +127,7 @@ def main():
             for i, col in enumerate([(0, 245, 212), (255, 0, 60)]):
                 dr.line([(cx, cy - 70), (float(x1[i]), float(y1[i])), (float(x2[i]), float(y2[i]))], fill=col, width=4)
                 dr.ellipse([x2[i]-8, y2[i]-8, x2[i]+8, y2[i]+8], fill=(255, 255, 255))
-            sub = "0.0001° APART... WAIT FOR THE SPLIT" if f < 165 else "ONE TINY SPARK → TOTAL CHAOS"
+            sub = "CAN A TINY CHANGE CREATE CHAOS?" if f < 165 else "ONLY 0.000127 APART → TOTAL CHAOS"
             hud(dr, "1/4 · WATCH CLOSELY", "CHAOS THEORY", sub, f1, f2, f3, "0.506127 vs 0.506000")
         elif f < 810:
             k = f - 360; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
@@ -140,7 +140,7 @@ def main():
                     x = r * x * (1 - x); py = int(1280 - x * 680)
                     dr.rectangle([px-1, py-1, px+1, py+1], fill=(255, int(145 + 100 * x), 55))
             lbl = "ORDER SPLITS: 1 → 2 → 4 → 8 → FRACTAL" if k > 150 else "HOW ONE LINE BREAKS INTO CHAOS"
-            hud(dr, "2/4 · RIGHT TO LEFT", "BIFURCATION", lbl, f1, f2, f3, "Feigenbaum Ratio δ = 4.6692")
+            hud(dr, "2/4 · RIGHT TO LEFT", "BIFURCATION", lbl, f1, f2, f3, "Feigenbaum Constant (δ) ≈ 4.6692")
         elif f < 1350:
             k = f - 810; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
             pts = hal_pts if k < 270 else lor_pts; ang = k * 0.025; ca, sa = math.cos(ang), math.sin(ang)
@@ -149,8 +149,8 @@ def main():
             for i in range(1, len(proj), 2):
                 c = (int(40+210*(i/len(proj))), int(220-150*(i/len(proj))), 245) if k < 270 else (255, int(60+180*(i/len(proj))), int(220-140*(i/len(proj))))
                 dr.line([proj[i-1], proj[i]], fill=c, width=3)
-            name = "HALVORSEN ATTRACTOR (3D)" if k < 270 else "LORENZ BUTTERFLY (1963)"
-            hud(dr, "3/4 · HIDDEN GEOMETRY", name, "CHAOS IS NOT RANDOM", f1, f2, f3, "Invisible Mathematical Order")
+            name = "HALVORSEN ATTRACTOR (3D)" if k < 270 else "LORENZ ATTRACTOR (1963)"
+            hud(dr, "3/4 · HIDDEN GEOMETRY", name, "DETERMINISTIC YET UNPREDICTABLE", f1, f2, f3, "Invisible Mathematical Order")
         else:
             k = f - 1350; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
             idx = min(2, k // 135); xs = list(range(0, W + 16, 16))
@@ -158,7 +158,7 @@ def main():
                 p1 = [(x, cy + math.sin((x + k*18)*0.014)*85) for x in xs]
                 p2 = [(x, cy + math.sin((x + k*18)*0.014)*85 + max(0, (W - x)/W - 0.35)*260*math.sin(x*0.03)) for x in xs]
                 dr.line(p1, fill=(0, 245, 212), width=6); dr.line(p2, fill=(255, 0, 60), width=5)
-                t_lbl, s_lbl = "WEATHER", "7-DAY PREDICTION LIMIT"
+                t_lbl, s_lbl = "WEATHER", "PREDICTABILITY FADES OVER TIME"
             elif idx == 1:
                 pts = []
                 for x in xs:
@@ -167,7 +167,7 @@ def main():
                     jit = math.sin(x * 0.25 + k * 1.4) * 95 if x > 540 else 0
                     pts.append((x, cy + spk + jit))
                 dr.line(pts, fill=(255, 0, 60), width=6)
-                t_lbl, s_lbl = "HEARTBEAT", "NORMAL → ARRHYTHMIA"
+                t_lbl, s_lbl = "HEARTBEAT", "HEART RHYTHM COMPLEXITY"
             else:
                 pts = []
                 for x in xs:
@@ -177,8 +177,8 @@ def main():
                     pts.append((x, cy + 80 + climb + crash))
                 dr.line(pts[:41], fill=(0, 245, 212), width=6)
                 dr.line(pts[40:], fill=(255, 0, 60), width=7)
-                t_lbl, s_lbl = "MARKETS", "NONLINEAR CRASH WAVES"
-            bot = "ONE TINY CHOICE TODAY\nCHANGES EVERYTHING" if k >= 340 else s_lbl
+                t_lbl, s_lbl = "MARKETS", "MARKET COMPLEXITY · SMALL SHIFTS AMPLIFY"
+            bot = "THE WORLD IS MORE COMPLEX THAN IT LOOKS\nFOLLOW @Techwithkanna FOR MORE SCIENCE" if k >= 340 else s_lbl
             hud(dr, "4/4 · CHAOS IN YOUR LIFE", t_lbl, "POWERED BY CHAOS THEORY", f1, f2, f3, bot)
         proc.stdin.write(img.tobytes())
     proc.stdin.close(); proc.wait(); wav_p.unlink(missing_ok=True)
