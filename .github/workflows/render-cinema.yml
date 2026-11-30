@@ -132,7 +132,7 @@ jobs:
 
       - name: Compress MP4 (70% smaller)
         run: |
-          ffmpeg -y -i out/ten_verse_output.mp4 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -c:a aac -b:a 192k -shortest out/ten_verse_final.mp4
+          ffmpeg -y -i out/ten_verse_output.mp4 -c:v libx264 -crf 18 -preset slow -vf format=yuv420p -color_range tv -colorspace bt709 -color_primaries bt709 -color_trc bt709 -movflags +faststart -c:a aac -b:a 192k -shortest out/ten_verse_final.mp4
           mv out/ten_verse_final.mp4 out/ten_verse_output.mp4
 
       - name: Black-Frame QA Gate
