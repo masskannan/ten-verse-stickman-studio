@@ -16,6 +16,7 @@ on:
           - newton30
           - coffee15
           - brokenlantern_full60
+          - preview_shot
           - shortfilm60
           - brokenlantern60
       clip_url:
@@ -26,6 +27,10 @@ on:
         description: 'Clip type (image or video)'
         required: false
         default: 'image'
+      shot_id:
+        description: 'Shot ID for preview_shot (shot_09_fight or shot_11_flight)'
+        required: false
+        default: 'shot_09_fight'
       chat_id:
         description: 'Optional Telegram Chat ID override'
         required: false
@@ -83,6 +88,8 @@ jobs:
             npx remotion render src/index.ts NewtonAppleLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "coffee15" ]; then
             npx remotion render src/index.ts CoffeeLoop15 out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "preview_shot" ]; then
+            npx remotion render src/index.ts SingleShotPreview out/ten_verse_output.mp4 --props="{\"shotId\":\"${{ inputs.shot_id }}\"}" --codec=h264 --crf=22
           elif [ "${{ inputs.mode }}" = "brokenlantern_full60" ]; then
             npx remotion render src/index.ts BrokenLanternPart1 out/part1.mp4 --codec=h264 --crf=20
             npx remotion render src/index.ts BrokenLanternPart2 out/part2.mp4 --codec=h264 --crf=20
