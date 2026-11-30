@@ -19,25 +19,43 @@ def hud(dr, ch, title, sub, f1, f2, f3, bot=""):
     dr.text((W // 2, 355), sub, fill=(195, 208, 222), font=f2, anchor="mm")
     if bot:
         dr.text((W // 2, 1465), bot, fill=(255, 200, 90), font=f2, anchor="mm", align="center")
-    dr.text((W // 2, 1575), "@tech_with_kanna", fill=(115, 130, 150), font=f3, anchor="mm")
+    dr.text((W // 2, 1575), "@Techwithkanna", fill=(115, 130, 150), font=f3, anchor="mm")
 
 def make_wav(out_wav: Path):
     sr, n = 48000, 48000 * 60
     t = np.arange(n, dtype=np.float64) / sr
     sig = (0.30 * np.sin(2 * np.pi * 110.0 * t) + 0.22 * np.sin(2 * np.pi * 164.81 * t) +
-           0.16 * np.sin(2 * np.pi * 220.0 * t)) * (0.65 + 0.35 * np.sin(2 * np.pi * t / 8.0)) * 0.20
+           0.16 * np.sin(2 * np.pi * 220.0 * t)) * (0.65 + 0.35 * np.sin(2 * np.pi * t / 8.0)) * 0.08
     for ts, freq, dur in [(5.5, 520.0, 0.45), (12.0, 660.0, 0.25), (17.0, 740.0, 0.22),
                           (22.0, 880.0, 0.22), (27.0, 330.0, 0.55), (36.0, 440.0, 0.50),
                           (45.0, 587.0, 0.20), (49.0, 659.0, 0.20), (53.0, 784.0, 0.20), (57.0, 880.0, 0.40)]:
         s0, cnt = int(ts * sr), int(dur * sr)
         tt = np.arange(cnt) / sr
-        sig[s0:s0+cnt] += np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 7.5) * 0.28
+        sig[s0:s0+cnt] += np.sin(2 * np.pi * freq * tt) * np.exp(-tt * 7.5) * 0.14
     fade = int(0.3 * sr)
     sig[:fade] *= np.linspace(0, 1, fade); sig[-fade:] *= np.linspace(1, 0, fade)
     pcm = np.clip(sig * 32767, -32767, 32767).astype("<i2")
-    with wave.open(str(out_wav), "wb") as wf:
+    bed_wav = out_wav.with_name("bed.wav")
+    with wave.open(str(bed_wav), "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes(np.column_stack((pcm, pcm)).tobytes())
+    beats = [
+        (300, "Two identical pendulums. Separated by just zero point zero zero zero one degrees. Watch what happens at five seconds. One tiny spark creates total chaos."),
+        (12300, "How does order break? Watch one equation split into two, four, eight, and suddenly fracture into pure chaos. Nature repeats this exact ratio everywhere."),
+        (27300, "Yet chaos is not random. In three dimensions, it traces hidden geometric shapes, like the Halvorsen flower and the famous nineteen sixty-three Lorenz butterfly."),
+        (45300, "This same math limits weather forecasts to seven days, detects irregular heartbeats, and drives market crashes. One tiny choice today changes everything.")
+    ]
+    ins, filts = ["-i", str(bed_wav)], []
+    for idx, (ms, line) in enumerate(beats):
+        mp3 = out_wav.with_name(f"v{idx}.mp3")
+        subprocess.run(["edge-tts", "--voice", "en-US-AndrewNeural", "--rate=-2%", "--text", line, "--write-media", str(mp3)], check=True)
+        ins += ["-i", str(mp3)]
+        filts.append(f"[{idx+1}:a]adelay={ms}|{ms},volume=1.35[a{idx}]")
+    mix_in = "[0:a]" + "".join(f"[a{i}]" for i in range(len(beats)))
+    fc = ";".join(filts) + f";{mix_in}amix=inputs={len(beats)+1}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
+    subprocess.run(["ffmpeg", "-y", *ins, "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2", str(out_wav)], check=True)
+    bed_wav.unlink(missing_ok=True)
+    for idx in range(len(beats)): out_wav.with_name(f"v{idx}.mp3").unlink(missing_ok=True)
 
 def rk4_dp(th1, th2, w1, w2, dt=0.045):
     g = 9.81

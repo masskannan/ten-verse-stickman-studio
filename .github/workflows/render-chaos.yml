@@ -10,7 +10,7 @@ jobs:
         with:
           python-version: '3.11'
       - name: Install FFmpeg, Font & Python Deps
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && pip install numpy pillow
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && pip install numpy pillow edge-tts
       - name: Render 60s Chaos Explainer
         run: python3 scripts/chaos_explainer_reel.py --out out/chaos_explainer.mp4
       - name: Send to Telegram
