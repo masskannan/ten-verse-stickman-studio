@@ -40,7 +40,7 @@ def make_wav(out_wav: Path):
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes(np.column_stack((pcm, pcm)).tobytes())
     beats = [
-        (200, "Can a tiny change create total chaos? Watch two pendulums separated by just zero point zero zero zero one two seven."),
+        (200, "Can a tiny change create total chaos? Watch these two pendulums."),
         (5600, "One tiny spark creates total chaos."),
         (12200, "How does order break? Watch one equation split into two, four, eight, and fracture into chaos. Nature repeats this ratio everywhere."),
         (27200, "Yet chaos is not random. In three dimensions, it traces hidden geometry, like the Halvorsen flower,"),
@@ -48,22 +48,25 @@ def make_wav(out_wav: Path):
         (45200, "This same math explains why weather predictability fades over time."),
         (49600, "Researchers study it in heart rhythm complexity."),
         (54000, "And in market complexity, where small shifts amplify."),
-        (56800, "The world is more complex than it looks. Follow Tech with Kanna for more science.")
+        (55200, "The world is more complex than it looks. Follow Tech with Kanna.")
     ]
-    ins, filts = ["-i", str(bed_wav)], []
+    ins, filts, prev_end = ["-i", str(bed_wav)], [], 0
     for idx, (ms, line) in enumerate(beats):
         mp3 = out_wav.with_name(f"v{idx}.mp3")
         for attempt in range(4):
             voice = "en-US-AndrewNeural" if attempt < 2 else "en-US-GuyNeural"
-            r = subprocess.run(["edge-tts", "--voice", voice, "--rate=-2%", "--text", line, "--write-media", str(mp3)])
+            r = subprocess.run(["edge-tts", "--voice", voice, "--rate=+2%", "--text", line, "--write-media", str(mp3)])
             if r.returncode == 0 and mp3.exists() and mp3.stat().st_size > 1000:
                 break
             time.sleep(1.5 * (attempt + 1))
         else:
             raise RuntimeError(f"edge-tts failed for {mp3}")
-        time.sleep(0.5)
+        dur_s = float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "default=nw=1:nk=1", str(mp3)]).decode().strip())
+        safe_ms = max(ms, prev_end + 180)
+        prev_end = safe_ms + int(dur_s * 1000)
+        time.sleep(0.4)
         ins += ["-i", str(mp3)]
-        filts.append(f"[{idx+1}:a]adelay={ms}|{ms},volume=1.35[a{idx}]")
+        filts.append(f"[{idx+1}:a]adelay={safe_ms}|{safe_ms},volume=1.35[a{idx}]")
     mix_in = "[0:a]" + "".join(f"[a{i}]" for i in range(len(beats)))
     fc = ";".join(filts) + f";{mix_in}amix=inputs={len(beats)+1}:duration=first:normalize=0,loudnorm=I=-14:TP=-1.5:LRA=11[aout]"
     subprocess.run(["ffmpeg", "-y", *ins, "-filter_complex", fc, "-map", "[aout]", "-ar", "48000", "-ac", "2", str(out_wav)], check=True)
