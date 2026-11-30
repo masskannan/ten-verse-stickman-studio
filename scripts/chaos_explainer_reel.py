@@ -18,8 +18,8 @@ def hud(dr, ch, title, sub, f1, f2, f3, bot=""):
     dr.text((W // 2, 275), title, fill=(255, 255, 255), font=f1, anchor="mm")
     dr.text((W // 2, 355), sub, fill=(195, 208, 222), font=f2, anchor="mm")
     if bot:
-        dr.text((W // 2, 1465), bot, fill=(255, 200, 90), font=f2, anchor="mm", align="center")
-    dr.text((W // 2, 1575), "@Techwithkanna", fill=(115, 130, 150), font=f3, anchor="mm")
+        dr.text((W // 2, 1235), bot, fill=(255, 200, 90), font=f2, anchor="mm", align="center")
+    dr.text((W // 2, 415), "@Techwithkanna", fill=(115, 130, 150), font=f3, anchor="mm")
 
 def make_wav(out_wav: Path):
     sr, n = 48000, 48000 * 60
@@ -109,7 +109,7 @@ def main():
            "-r", str(FPS), "-i", "-", "-i", str(wav_p), "-c:v", "libx264", "-crf", "18", "-preset", "veryfast",
            "-vf", "format=yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-color_primaries", "bt709",
            "-color_trc", "bt709", "-movflags", "+faststart", "-c:a", "aac", "-b:a", "192k", "-shortest", args.out]
-    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE); cx, cy = W // 2, 920
+    proc = subprocess.Popen(cmd, stdin=subprocess.PIPE); cx, cy = W // 2, 830
     th1 = np.array([2.350000, 2.350127]); th2 = np.array([2.55, 2.55]); w1 = np.zeros(2); w2 = np.zeros(2)
     trail = Image.new("RGB", (W, H), (0, 0, 0)); prev = None
     hal_pts, lor_pts = gen_attractor("halvorsen"), gen_attractor("lorenz")
@@ -140,7 +140,7 @@ def main():
                 for _ in range(40): x = r * x * (1 - x)
                 px = int(W - (i / len(r_vals)) * W)
                 for _ in range(18):
-                    x = r * x * (1 - x); py = int(1280 - x * 680)
+                    x = r * x * (1 - x); py = int(1160 - x * 600)
                     dr.rectangle([px-1, py-1, px+1, py+1], fill=(255, int(145 + 100 * x), 55))
             lbl = "ORDER SPLITS: 1 → 2 → 4 → 8 → CHAOTIC REGIME" if k > 150 else "HOW ONE LINE BREAKS INTO CHAOS"
             hud(dr, "2/4 · RIGHT TO LEFT", "BIFURCATION", lbl, f1, f2, f3, "r: 2.4 → 3.99 · Feigenbaum (δ) ≈ 4.6692")
@@ -148,7 +148,7 @@ def main():
             k = f - 810; img = Image.new("RGB", (W, H), (0, 0, 0)); dr = ImageDraw.Draw(img)
             pts = hal_pts if k < 270 else lor_pts; ang = k * 0.025; ca, sa = math.cos(ang), math.sin(ang)
             n_draw = min(len(pts), 600 + (k % 270) * 14)
-            proj = [(cx + (p[0]*ca - p[2]*sa)*460, cy + p[1]*460) for p in pts[:n_draw]]
+            proj = [(cx + (p[0]*ca - p[2]*sa)*380, cy + p[1]*380) for p in pts[:n_draw]]
             for i in range(1, len(proj), 2):
                 c = (int(40+210*(i/len(proj))), int(220-150*(i/len(proj))), 245) if k < 270 else (255, int(60+180*(i/len(proj))), int(220-140*(i/len(proj))))
                 dr.line([proj[i-1], proj[i]], fill=c, width=3)
