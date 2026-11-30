@@ -69,8 +69,6 @@ jobs:
 
       - name: Install CC0 SFX & Mix All Audio
         if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
-        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
-        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
         run: |
           python3 scripts/install_cc0_sfx.py
           python3 scripts/mix_cc0_sfx.py
@@ -78,8 +76,6 @@ jobs:
           python3 scripts/mix_arun60_sfx.py
 
       - name: Prepare Clips & Dynamic Manifest Audio
-        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
-        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
         if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
         env:
           CLIP_URL: ${{ inputs.clip_url }}
