@@ -40,10 +40,15 @@ def make_wav(out_wav: Path):
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
         wf.writeframes(np.column_stack((pcm, pcm)).tobytes())
     beats = [
-        (300, "Two identical pendulums. Separated by just zero point zero zero zero one degrees. Watch what happens at five seconds. One tiny spark creates total chaos."),
-        (12300, "How does order break? Watch one equation split into two, four, eight, and suddenly fracture into pure chaos. Nature repeats this exact ratio everywhere."),
-        (27300, "Yet chaos is not random. In three dimensions, it traces hidden geometric shapes, like the Halvorsen flower and the famous nineteen sixty-three Lorenz butterfly."),
-        (45300, "This same math limits weather forecasts to seven days, detects irregular heartbeats, and drives market crashes. One tiny choice today changes everything.")
+        (200, "Two identical pendulums. Separated by zero point zero zero zero one degrees. Watch closely."),
+        (5600, "One tiny spark creates total chaos."),
+        (12200, "How does order break? Watch one equation split into two, four, eight, and fracture into chaos. Nature repeats this ratio everywhere."),
+        (27200, "Yet chaos is not random. In three dimensions, it traces hidden geometry, like the Halvorsen flower,"),
+        (36200, "and the famous nineteen sixty-three Lorenz butterfly."),
+        (45200, "This math limits weather forecasts to seven days."),
+        (49600, "It detects irregular heartbeats before failure."),
+        (54000, "And drives sudden market crashes."),
+        (56800, "One tiny choice today changes everything.")
     ]
     ins, filts = ["-i", str(bed_wav)], []
     for idx, (ms, line) in enumerate(beats):
@@ -149,15 +154,21 @@ def main():
             elif idx == 1:
                 pts = []
                 for x in xs:
-                    ph = ((x + k * 22) % 240) / 240.0
-                    spk = -240 if 0.46 < ph < 0.51 else (110 if 0.51 <= ph < 0.56 else 0)
-                    jit = math.sin(x * 0.12 + k) * 55 if x < 540 else 0
+                    ph = ((x + k * 20) % 240) / 240.0
+                    spk = -220 if 0.46 < ph < 0.51 else (95 if 0.51 <= ph < 0.56 else 0)
+                    jit = math.sin(x * 0.25 + k * 1.4) * 95 if x > 540 else 0
                     pts.append((x, cy + spk + jit))
                 dr.line(pts, fill=(255, 0, 60), width=6)
-                t_lbl, s_lbl = "HEARTBEAT", "ARRHYTHMIA DETECTION"
+                t_lbl, s_lbl = "HEARTBEAT", "NORMAL → ARRHYTHMIA"
             else:
-                pts = [(x, cy + 90 - (x/W)*160 + math.sin((x + k*20)*0.03)*65 + (140 if x < 420 else 0)) for x in xs]
-                dr.line(pts, fill=(255, 183, 3), width=6)
+                pts = []
+                for x in xs:
+                    u = (x + k * 10) / W
+                    climb = -180 * min(1.0, (x / 640.0)) + math.sin(x * 0.09 + k * 0.3) * 28 + math.cos(x * 0.23) * 18
+                    crash = 260 * max(0.0, (x - 640.0) / 360.0)
+                    pts.append((x, cy + 80 + climb + crash))
+                dr.line(pts[:41], fill=(0, 245, 212), width=6)
+                dr.line(pts[40:], fill=(255, 0, 60), width=7)
                 t_lbl, s_lbl = "MARKETS", "NONLINEAR CRASH WAVES"
             bot = "ONE TINY CHOICE TODAY\nCHANGES EVERYTHING" if k >= 340 else s_lbl
             hud(dr, "4/4 · CHAOS IN YOUR LIFE", t_lbl, "POWERED BY CHAOS THEORY", f1, f2, f3, bot)
