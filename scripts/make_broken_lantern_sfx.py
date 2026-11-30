@@ -1,72 +1,92 @@
-import math
-import random
-import struct
-import subprocess
-import wave
+import json, math, random, struct, subprocess, wave
 from pathlib import Path
 
-SR = 44100
-DUR = 60.0
+SR, DUR = 48000, 60.0
 N = int(SR * DUR)
+ep = json.loads(Path("src/lore/universal_episode.json").read_text(encoding="utf-8"))
+shots = ep.get("shots", [])
+fps = ep.get("fps", 30)
 
-def clamp(x: float) -> float:
-    return max(-1.0, min(1.0, x))
+rng = random.Random(105)
+L = [0.0] * N
+R = [0.0] * N
 
-left = [0.0] * N
-right = [0.0] * N
-rng = random.Random(108)
-lp_rain = 0.0  # FIX #111: Low-pass state for smooth rain instead of harsh white noise
-
+# 1. Pink-filtered rain bed + silent acting ducking
+b0 = b1 = b2 = 0.0
 for i in range(N):
-    t = i / SR
-    c = 0.0
-    pan = 0.0
-    lp_rain = lp_rain * 0.88 + rng.uniform(-1, 1) * 0.12
+    w = rng.uniform(-1.0, 1.0)
+    b0 = 0.997 * b0 + w * 0.029
+    b1 = 0.985 * b1 + w * 0.032
+    b2 = 0.950 * b2 + w * 0.048
+    pink = (b0 + b1 + b2 + w * 0.015) * 0.14
+    L[i] = pink + rng.uniform(-0.004, 0.004)
+    R[i] = pink * 0.95 - rng.uniform(-0.004, 0.004)
 
-    # Continuous smooth rain bed (0..50s)
-    if t <= 50.0:
-        c += lp_rain * 0.14
+def add_hit(t_sec, f_base, dur_s=0.28, amp=0.55, glitch=False):
+    lead = max(0, int((t_sec - 0.066) * SR))
+    s0 = max(0, int(t_sec * SR))
+    for k in range(max(0, s0 - lead)):
+        idx = lead + k
+        if idx < N:
+            env = (k / max(1, s0 - lead)) * 0.18
+            L[idx] += rng.uniform(-1, 1) * env
+            R[idx] += rng.uniform(-1, 1) * env
+    cnt = int(dur_s * SR)
+    for k in range(cnt):
+        idx = s0 + k
+        if idx >= N: break
+        t = k / SR
+        env = math.exp(-t * 14.0)
+        tone = math.sin(2 * math.pi * (f_base * math.exp(-t * 4.5)) * t)
+        harm = 0.45 * math.sin(2 * math.pi * 145.0 * t)
+        snap = (rng.uniform(-1, 1) * math.exp(-t * 45.0)) * (0.9 if glitch else 0.4)
+        val = (tone * 0.7 + harm + snap) * env * amp
+        L[idx] += val
+        R[idx] += val * 0.94
 
-    # FIX #114: Layer 110-165Hz phone-speaker punch harmonics alongside 38Hz sub-bass on impacts
-    for hit_t, dur, amp, p in [(2.4, 0.45, 0.7, 0.0), (10.2, 0.8, 0.85, 0.25), (25.8, 0.45, 0.6, -0.25), (27.0, 0.55, 0.78, 0.2), (29.0, 2.8, 0.92, 0.0)]:
-        if hit_t <= t < hit_t + dur:
-            dt = t - hit_t
-            sub = math.sin(2 * math.pi * (125 * math.exp(-dt * 3.0) + 36) * dt)
-            punch = math.sin(2 * math.pi * 145 * dt) * 0.45  # Audible on mobile speakers!
-            c += math.exp(-dt * (3.2 if dur > 1.5 else 10.0)) * (sub * 0.65 + punch + lp_rain * 0.4) * amp
-            pan = p
+t_acc = 0.0
+combo_step = 0
+for sh in shots:
+    d_sec = sh["durFrames"] / fps
+    shake = sh.get("shake", 0)
+    pose = sh.get("hero", {}).get("pose", "")
+    hy = sh.get("hero", {}).get("y", 1380)
+    if pose == "wave":
+        s_a, s_b = int(t_acc * SR), min(N, int((t_acc + d_sec) * SR))
+        for i in range(s_a, s_b):
+            L[i] *= 0.62; R[i] *= 0.62
+    if shake >= 6:
+        combo_step += 1
+        add_hit(t_acc + 0.15, 115 + combo_step * 22, 0.32, 0.65, glitch=(sh["id"] == 5))
+    elif sh["id"] == 1:
+        add_hit(t_acc + 0.45, 95, 0.35, 0.48)
+    if hy < 1200:
+        s_a, s_b = int(t_acc * SR), min(N, int((t_acc + d_sec) * SR))
+        for i in range(s_a, s_b):
+            env = 0.16 * math.sin(math.pi * (i - s_a) / max(1, s_b - s_a))
+            wind = math.sin(2 * math.pi * 190.0 * (i / SR)) * 0.25 + rng.uniform(-0.5, 0.5)
+            L[i] += wind * env; R[i] += wind * env * 0.9
+    t_acc += d_sec
 
-    # Sonic flight Doppler wind (38..50s) & Rift hum (50..60s)
-    if 38.0 <= t < 50.0:
-        dt = t - 38.0
-        env = math.sin(min(1.0, dt / 12.0) * math.pi)
-        c += env * (math.sin(2 * math.pi * (95 + dt * 20) * t) * 0.18 + lp_rain * 0.55)
-    if 50.0 <= t <= 60.0:
-        dt = t - 50.0
-        c += (math.sin(2 * math.pi * 64 * t) * 0.22 + lp_rain * 0.25) * (0.6 + 0.4 * math.sin(2 * math.pi * 1.2 * dt))
+# Zero-crossing 30ms fade-in/out for seamless loop
+fade = int(0.03 * SR)
+for i in range(fade):
+    g = i / fade
+    L[i] *= g; R[i] *= g
+    L[N - 1 - i] *= g; R[N - 1 - i] *= g
 
-    # FIX #118, #119: 15ms loop-safe fade-in at 0.0s and fade-out at 60.0s
-    if t < 0.015:
-        c *= t / 0.015
-    elif t > 59.95:
-        c *= (60.0 - t) / 0.05
+raw_p = Path("public/audio/raw_sfx.wav")
+raw_p.parent.mkdir(parents=True, exist_ok=True)
+with wave.open(str(raw_p), "wb") as wf:
+    wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(SR)
+    frames = bytearray()
+    for l, r in zip(L, R):
+        il = max(-32767, min(32767, int(l * 28000)))
+        ir = max(-32767, min(32767, int(r * 28000)))
+        frames += struct.pack("<hh", il, ir)
+    wf.writeframes(bytes(frames))
 
-    l_gain = math.sqrt(max(0.0, 0.5 - 0.5 * pan))
-    r_gain = math.sqrt(max(0.0, 0.5 + 0.5 * pan))
-    left[i] = clamp(c * l_gain * 1.35)
-    right[i] = clamp(c * r_gain * 1.35)
-
-raw_wav = Path("public/audio/_raw_broken_lantern.wav")
-final_wav = Path("public/audio/broken_lantern_sfx.wav")
-with wave.open(str(raw_wav), "wb") as wf:
-    wf.setnchannels(2)
-    wf.setsampwidth(2)
-    wf.setframerate(SR)
-    buf = bytearray()
-    for l_s, r_s in zip(left, right):
-        buf.extend(struct.pack("<hh", int(l_s * 32767), int(r_s * 32767)))
-    wf.writeframes(bytes(buf))
-
-subprocess.run(["ffmpeg", "-y", "-i", str(raw_wav), "-af", "loudnorm=I=-14:TP=-1.0:LRA=7", "-ac", "2", "-ar", "44100", "-b:a", "192k", str(final_wav)], check=True)
-raw_wav.unlink(missing_ok=True)
-print("V6_PHONE_SPEAKER_SFX_OK")
+out_p = Path("public/audio/broken_lantern_sfx.wav")
+subprocess.run(["ffmpeg", "-y", "-i", str(raw_p), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", str(SR), "-ac", "2", str(out_p)], check=True)
+raw_p.unlink(missing_ok=True)
+print("PART_3_AUDIO_48KHZ_OK")
