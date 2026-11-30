@@ -100,7 +100,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BrokenLanternPart2" component={BrokenLanternPart2_30s} durationInFrames={900} fps={30} width={1080} height={1920} />
           <Composition id="SingleShotPreview" component={SingleShotPreview} durationInFrames={240} fps={30} width={1080} height={1920} defaultProps={{ shotId: "shot_09_fight" }} />
           <Composition id="BrokenLanternMaster60" component={BrokenLanternMaster60} durationInFrames={1800} fps={30} width={1080} height={1920} />
-          <Composition id="UniversalEpisode60" component={UniversalEpisode60} durationInFrames={900} fps={30} width={1080} height={1920} />
+          <Composition id="UniversalEpisode60" component={UniversalEpisode60} durationInFrames={1800} fps={30} width={1080} height={1920} />
     </>
   );
 };

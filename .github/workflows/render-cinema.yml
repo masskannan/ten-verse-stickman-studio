@@ -29,6 +29,10 @@ on:
         description: 'Clip type (image or video)'
         required: false
         default: 'image'
+      idea:
+        description: 'Optional 1-line story idea for Cloud Groq+NVIDIA AI Director'
+        required: false
+        default: ''
       shot_id:
         description: 'Shot ID for preview_shot (shot_09_fight or shot_11_flight)'
         required: false
@@ -91,6 +95,9 @@ jobs:
           elif [ "${{ inputs.mode }}" = "coffee15" ]; then
             npx remotion render src/index.ts CoffeeLoop15 out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "universal60" ]; then
+            if [ -n "${{ inputs.idea }}" ]; then
+              GROQ_API_KEY="${{ secrets.GROQ_API_KEY }}" NVIDIA_API_KEY="${{ secrets.NVIDIA_API_KEY }}" python3 scripts/agents_director.py --idea "${{ inputs.idea }}"
+            fi
             npx remotion render src/index.ts UniversalEpisode60 out/ten_verse_output.mp4 --codec=h264 --crf=22
           elif [ "${{ inputs.mode }}" = "master60" ]; then
             npx remotion render src/index.ts BrokenLanternMaster60 out/ten_verse_output.mp4 --codec=h264 --crf=22

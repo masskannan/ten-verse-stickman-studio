@@ -9,6 +9,8 @@ const { ease } = carbonyxTheme;
 
 interface ActorSpec {
   variant?: ActorVariant;
+  fromX?: number;
+  fromY?: number;
   x: number;
   y: number;
   pose: BonePose;
@@ -18,10 +20,16 @@ interface ActorSpec {
   ball?: boolean;
 }
 
-const ShotRenderer: React.FC<{ camZoom: number; hero: ActorSpec; other: ActorSpec }> = ({ camZoom, hero, other }) => {
+const ShotRenderer: React.FC<{ durFrames: number; camZoom: number; hero: ActorSpec; other: ActorSpec }> = ({ durFrames, camZoom, hero, other }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
-  const zoom = interpolate(frame, [0, 30], [camZoom * 0.96, camZoom], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+
+  const zoom = interpolate(frame, [0, durFrames], [camZoom * 0.94, camZoom], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const hx = interpolate(frame, [0, durFrames], [hero.fromX ?? hero.x, hero.x], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const hy = interpolate(frame, [0, durFrames], [hero.fromY ?? hero.y, hero.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const ox = interpolate(frame, [0, durFrames], [other.fromX ?? other.x, other.x], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const oy = interpolate(frame, [0, durFrames], [other.fromY ?? other.y, other.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
+  const scrollY = hy < 1100 ? interpolate(frame, [0, durFrames], [0, 2600], { easing: ease.in, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) : 0;
 
   return (
     <AbsoluteFill style={{ overflow: 'hidden' }}>
@@ -29,10 +37,10 @@ const ShotRenderer: React.FC<{ camZoom: number; hero: ActorSpec; other: ActorSpe
       <AbsoluteFill style={{ transform: `scale(${zoom})`, transformOrigin: '50% 72%' }}>
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`}>
           <SvgCinemaDefs />
-          <LivingCarbonyxStreet floatX={0} floatY={0} frame={frame} width={width} height={height} />
+          <LivingCarbonyxStreet floatX={0} floatY={0} frame={frame} width={width} height={height} scrollY={scrollY} />
           <BoneStickman
-            x={other.x}
-            y={other.y}
+            x={ox}
+            y={oy}
             scale={1.35}
             variant={other.variant || 'void00'}
             pose={other.pose}
@@ -42,8 +50,8 @@ const ShotRenderer: React.FC<{ camZoom: number; hero: ActorSpec; other: ActorSpe
             holdingBall={Boolean(other.ball)}
           />
           <BoneStickman
-            x={hero.x}
-            y={hero.y}
+            x={hx}
+            y={hy}
             scale={1.35}
             variant="hero05"
             pose={hero.pose}
@@ -74,6 +82,7 @@ export const UniversalEpisode60: React.FC = () => {
         return (
           <Sequence key={shot.id} from={from} durationInFrames={dur}>
             <ShotRenderer
+              durFrames={dur}
               camZoom={shot.camZoom}
               hero={shot.hero as ActorSpec}
               other={shot.other as ActorSpec}

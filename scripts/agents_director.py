@@ -22,12 +22,12 @@ def load_cloud_skills_brain() -> str:
     return "\n\n".join(chunks)[:6000]
 
 SCHEMA_GUIDE = """Return ONLY valid JSON matching:
-{"title":"string","fps":30,"shots":[{"id":"s01","durSec":2.5,"camZoom":1.2,"hero":{"x":540,"y":1460,"pose":"landing","eye":"flare","scarf":"bristle","flipX":false,"ball":false},"other":{"variant":"void00","x":740,"y":1460,"pose":"shield","eye":"slit","flipX":true,"ball":false}}]}
+{"title":"string","fps":30,"shots":[{"id":"s01","durSec":2.5,"camZoom":1.2,"hero":{"fromX":420,"fromY":1460,"x":540,"y":1460,"pose":"landing","eye":"flare","scarf":"bristle","flipX":false,"ball":false},"other":{"variant":"void00","x":740,"y":1460,"pose":"shield","eye":"slit","flipX":true,"ball":false}}]}
 Valid pose: idle,walk,run,duck,tripFall,landing,pulled,shield,punchCombo,foreheadTap,chestThud,facepalm,wave
 Valid eye: crescent,slit,twin-sparks,hollow-ring,flare
 Valid scarf: flow,bristle,droop
 Valid variant: citizen,void00
-Rules: No snap pose, no armor suit, every durSec between 1.5 and 4.0, total ~30-60s."""
+Rules: No snap pose, no armor suit, every durSec between 1.5 and 4.0, total ~60s (1800 frames). Always set fromX/fromY slightly different from x/y so characters visibly move!"""
 
 def call_chat(url: str, key: str, model: str, prompt: str) -> str:
     req = urllib.request.Request(
