@@ -18,6 +18,7 @@ on:
           - brokenlantern_full60
           - preview_shot
           - master60
+          - universal60
           - shortfilm60
           - brokenlantern60
       clip_url:
@@ -89,6 +90,8 @@ jobs:
             npx remotion render src/index.ts NewtonAppleLoop out/ten_verse_output.mp4 --codec=h264 --crf=23
           elif [ "${{ inputs.mode }}" = "coffee15" ]; then
             npx remotion render src/index.ts CoffeeLoop15 out/ten_verse_output.mp4 --codec=h264 --crf=23
+          elif [ "${{ inputs.mode }}" = "universal60" ]; then
+            npx remotion render src/index.ts UniversalEpisode60 out/ten_verse_output.mp4 --codec=h264 --crf=22
           elif [ "${{ inputs.mode }}" = "master60" ]; then
             npx remotion render src/index.ts BrokenLanternMaster60 out/ten_verse_output.mp4 --codec=h264 --crf=22
           elif [ "${{ inputs.mode }}" = "preview_shot" ]; then

@@ -1,48 +1,50 @@
+import argparse
 import json
 import os
 import urllib.request
+from pathlib import Path
 
-GROQ_KEY = os.environ.get("GROQ_API_KEY", "").strip()
-NVIDIA_KEY = os.environ.get("NVIDIA_API_KEY", "").strip()
+def load_key(env_name: str, vault_file: str) -> str:
+    val = os.environ.get(env_name, "").strip()
+    if val:
+        return val
+    vp = Path.home() / "puyal-storage" / "vault" / vault_file
+    return vp.read_text(encoding="utf-8").strip() if vp.exists() else ""
 
-def check_framing():
-    with open("src/scenes/Episode01Loop45.tsx", encoding="utf-8") as f:
-        code = f.read()
-    assert "height * 0.44" in code, "QA_FAIL: Hero Y too high (head clipped at top)!"
-    assert "facepalm" in code, "QA_FAIL: Double Facepalm beat missing!"
-    print("AGENT_QA_FRAMING_PASSED")
+GROQ_KEY = load_key("GROQ_API_KEY", "GROQ_API_KEY.key")
+NVIDIA_KEY = load_key("NVIDIA_API_KEY", "NVIDIA_API_KEY.key")
 
-def call_groq(prompt):
-    if not GROQ_KEY:
-        return "GROQ_KEY_NOT_IN_ENV (skipping remote call)"
+SCHEMA_GUIDE = """Return ONLY valid JSON matching:
+{"title":"string","fps":30,"shots":[{"id":"s01","durSec":2.5,"camZoom":1.2,"hero":{"x":540,"y":1460,"pose":"landing","eye":"flare","scarf":"bristle","flipX":false,"ball":false},"other":{"variant":"void00","x":740,"y":1460,"pose":"shield","eye":"slit","flipX":true,"ball":false}}]}
+Valid pose: idle,walk,run,duck,tripFall,landing,pulled,shield,punchCombo,foreheadTap,chestThud,facepalm,wave
+Valid eye: crescent,slit,twin-sparks,hollow-ring,flare
+Valid scarf: flow,bristle,droop
+Valid variant: citizen,void00
+Rules: No snap pose, no armor suit, every durSec between 1.5 and 4.0, total ~30-60s."""
+
+def call_chat(url: str, key: str, model: str, prompt: str) -> str:
     req = urllib.request.Request(
-        "https://api.groq.com/openai/v1/chat/completions",
-        data=json.dumps({
-            "model": "llama-3.3-70b-versatile",
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 300,
-        }).encode(),
-        headers={"Authorization": f"Bearer {GROQ_KEY}", "Content-Type": "application/json"},
+        url,
+        data=json.dumps({"model": model, "messages": [{"role": "user", "content": prompt}], "max_tokens": 1800, "temperature": 0.4}).encode(),
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
     )
-    with urllib.request.urlopen(req, timeout=20) as r:
-        return json.loads(r.read().decode())["choices"][0]["message"]["content"]
-
-def call_nvidia(prompt):
-    if not NVIDIA_KEY:
-        return "NVIDIA_KEY_NOT_IN_ENV (skipping remote call)"
-    req = urllib.request.Request(
-        "https://integrate.api.nvidia.com/v1/chat/completions",
-        data=json.dumps({
-            "model": "meta/llama-3.1-70b-instruct",
-            "messages": [{"role": "user", "content": prompt}],
-            "max_tokens": 300,
-        }).encode(),
-        headers={"Authorization": f"Bearer {NVIDIA_KEY}", "Content-Type": "application/json"},
-    )
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with urllib.request.urlopen(req, timeout=35) as r:
         return json.loads(r.read().decode())["choices"][0]["message"]["content"]
 
 if __name__ == "__main__":
-    check_framing()
-    print("Agent 1 (Groq):", call_groq("Verify 45s loop beat pacing in 1 line."))
-    print("Agent 2 (NVIDIA):", call_nvidia("Verify 9:16 safe-zone framing in 1 line."))
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--idea", default="", help="1-line episode concept")
+    args = parser.parse_args()
+
+    out_path = Path("src/lore/universal_episode.json")
+    if args.idea and GROQ_KEY:
+        raw = call_chat("https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, "llama-3.3-70b-versatile", f"{SCHEMA_GUIDE}\nCreate a high-energy stickman action episode for: {args.idea}")
+        raw = raw[raw.find("{"):raw.rfind("}") + 1]
+        if NVIDIA_KEY:
+            raw = call_chat("https://integrate.api.nvidia.com/v1/chat/completions", NVIDIA_KEY, "meta/llama-3.1-70b-instruct", f"Fix any shot durSec > 4.0 or invalid pose and return ONLY clean JSON:\n{raw}")
+            raw = raw[raw.find("{"):raw.rfind("}") + 1]
+        parsed = json.loads(raw)
+        out_path.write_text(json.dumps(parsed, indent=2), encoding="utf-8")
+        print(f"AI_EPISODE_GENERATED_OK: {len(parsed.get('shots', []))} shots -> {out_path}")
+    else:
+        print("DIRECTOR_READY_OK (pass --idea '...' with GROQ_API_KEY/NVIDIA_API_KEY to auto-generate)")

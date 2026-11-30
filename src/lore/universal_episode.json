@@ -1,0 +1,16 @@
+{
+  "title": "DIM-01: THE BROKEN DRONE",
+  "fps": 30,
+  "shots": [
+    { "id": "s01", "durSec": 2.5, "camZoom": 1.15, "hero": { "x": 540, "y": 1460, "pose": "landing", "eye": "twin-sparks", "scarf": "flow", "flipX": false }, "other": { "variant": "void00", "x": 850, "y": 1460, "pose": "idle", "eye": "slit", "flipX": true } },
+    { "id": "s02", "durSec": 3.5, "camZoom": 1.0, "hero": { "x": -300, "y": 1460, "pose": "idle", "eye": "crescent", "scarf": "droop", "flipX": false }, "other": { "variant": "citizen", "x": 420, "y": 1460, "pose": "walk", "eye": "crescent", "flipX": false, "ball": true } },
+    { "id": "s03", "durSec": 2.5, "camZoom": 1.25, "hero": { "x": -300, "y": 1460, "pose": "idle", "eye": "crescent", "scarf": "droop", "flipX": false }, "other": { "variant": "citizen", "x": 340, "y": 1460, "pose": "tripFall", "eye": "hollow-ring", "flipX": false } },
+    { "id": "s04", "durSec": 2.5, "camZoom": 1.4, "hero": { "x": 540, "y": 1460, "pose": "idle", "eye": "flare", "scarf": "bristle", "flipX": false }, "other": { "variant": "void00", "x": 760, "y": 1460, "pose": "punchCombo", "eye": "slit", "flipX": true } },
+    { "id": "s05", "durSec": 3.5, "camZoom": 1.18, "hero": { "x": 420, "y": 1460, "pose": "pulled", "eye": "twin-sparks", "scarf": "flow", "flipX": false }, "other": { "variant": "citizen", "x": 210, "y": 1460, "pose": "wave", "eye": "crescent", "flipX": false } },
+    { "id": "s06", "durSec": 2.5, "camZoom": 1.22, "hero": { "x": 450, "y": 1460, "pose": "foreheadTap", "eye": "crescent", "scarf": "droop", "flipX": true }, "other": { "variant": "citizen", "x": 220, "y": 1460, "pose": "duck", "eye": "hollow-ring", "flipX": false } },
+    { "id": "s07", "durSec": 3.0, "camZoom": 1.38, "hero": { "x": 540, "y": 1460, "pose": "punchCombo", "eye": "flare", "scarf": "bristle", "flipX": false }, "other": { "variant": "void00", "x": 710, "y": 1460, "pose": "shield", "eye": "slit", "flipX": true } },
+    { "id": "s08", "durSec": 3.5, "camZoom": 1.45, "hero": { "x": 580, "y": 1460, "pose": "punchCombo", "eye": "flare", "scarf": "bristle", "flipX": false }, "other": { "variant": "void00", "x": 820, "y": 1460, "pose": "tripFall", "eye": "hollow-ring", "flipX": true } },
+    { "id": "s09", "durSec": 3.0, "camZoom": 1.3, "hero": { "x": 540, "y": 1460, "pose": "duck", "eye": "twin-sparks", "scarf": "droop", "flipX": false, "ball": true }, "other": { "variant": "citizen", "x": 180, "y": 1460, "pose": "wave", "eye": "crescent", "flipX": false } },
+    { "id": "s10", "durSec": 3.5, "camZoom": 1.0, "hero": { "x": 540, "y": 960, "pose": "run", "eye": "flare", "scarf": "bristle", "flipX": false, "ball": true }, "other": { "variant": "void00", "x": 540, "y": 420, "pose": "idle", "eye": "slit", "flipX": false } }
+  ]
+}

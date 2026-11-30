@@ -15,6 +15,7 @@ import { BrokenLanternPart1_30s } from './scenes/BrokenLanternPart1_30s';
 import { BrokenLanternPart2_30s } from './scenes/BrokenLanternPart2_30s';
 import { SingleShotPreview } from './scenes/SingleShotPreview';
 import { BrokenLanternMaster60 } from './scenes/BrokenLanternMaster60';
+import { UniversalEpisode60 } from './scenes/UniversalEpisode60';
 
 const reelFrames = Math.max(30, Math.round(reelManifest.clips.reduce((a, c) => a + c.durationSec, 0) * reelManifest.fps));
 
@@ -99,6 +100,7 @@ export const RemotionRoot: React.FC = () => {
       <Composition id="BrokenLanternPart2" component={BrokenLanternPart2_30s} durationInFrames={900} fps={30} width={1080} height={1920} />
           <Composition id="SingleShotPreview" component={SingleShotPreview} durationInFrames={240} fps={30} width={1080} height={1920} defaultProps={{ shotId: "shot_09_fight" }} />
           <Composition id="BrokenLanternMaster60" component={BrokenLanternMaster60} durationInFrames={1800} fps={30} width={1080} height={1920} />
+          <Composition id="UniversalEpisode60" component={UniversalEpisode60} durationInFrames={900} fps={30} width={1080} height={1920} />
     </>
   );
 };
