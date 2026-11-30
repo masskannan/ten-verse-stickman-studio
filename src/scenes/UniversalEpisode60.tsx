@@ -19,16 +19,16 @@ const ShotRenderer: React.FC<{
   const { width, height } = useVideoConfig();
   const zoom = interpolate(localFrame, [0, durFrames], [camZoom * 0.94, camZoom], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const hx = interpolate(localFrame, [0, durFrames], [hero.fromX ?? hero.x, hero.x], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const hy = interpolate(localFrame, [0, durFrames], [hero.fromY ?? hero.y, hero.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) + Math.sin(localFrame * 0.16) * 3.5;
+  const hy = interpolate(localFrame, [0, durFrames], [hero.fromY ?? hero.y, hero.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const ox = interpolate(localFrame, [0, durFrames], [other.fromX ?? other.x, other.x], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
-  const oy = interpolate(localFrame, [0, durFrames], [other.fromY ?? other.y, other.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' }) + Math.cos(localFrame * 0.14) * 3;
+  const oy = interpolate(localFrame, [0, durFrames], [other.fromY ?? other.y, other.y], { easing: ease.out, extrapolateLeft: 'clamp', extrapolateRight: 'clamp' });
   const damp = shake > 0 ? Math.max(0, 1 - localFrame / 15) : 0;
   const sx = shake * damp * Math.sin(localFrame * 2.4);
   const sy = shake * damp * Math.cos(localFrame * 3.1);
   const isFlight = shotId >= 15 && shotId <= 18;
   const scrollY = isFlight ? ((globalFrame * 28) % 1920) : 0;
   const showBrokenDrone = shotId >= 6 && shotId <= 14;
-  const showRift = shotId >= 19 && shotId <= 22;
+  const showRift = shotId >= 19 && shotId <= 21;
 
   return (
     <AbsoluteFill>
@@ -36,9 +36,21 @@ const ShotRenderer: React.FC<{
         <svg viewBox="0 0 1080 1920" width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
           {isFlight ? (
             <>
-              <g transform={`translate(0, ${scrollY})`}><LivingCarbonyxStreet floatX={0} floatY={0} frame={globalFrame} width={width} height={height} scrollY={0} /></g>
-              <g transform={`translate(0, ${scrollY - 1920})`}><LivingCarbonyxStreet floatX={0} floatY={0} frame={globalFrame} width={width} height={height} scrollY={0} /></g>
-              {Array.from({ length: 18 }).map((_, i) => {
+              {[0, -1920].map((off) => (
+                <g key={off} transform={`translate(0, ${scrollY + off})`}>
+                  <rect x={140} y={0} width={220} height={1920} fill="#14213D" />
+                  <rect x={410} y={0} width={260} height={1920} fill="#1B263B" />
+                  <rect x={720} y={0} width={210} height={1920} fill="#14213D" />
+                  {[180, 480, 780, 1080, 1380, 1680].map((wy) => (
+                    <g key={wy}>
+                      <rect x={210} y={wy} width={28} height={42} fill="#FFB703" opacity={0.75} />
+                      <rect x={510} y={wy + 90} width={32} height={44} fill="#06D6A0" opacity={0.65} />
+                      <rect x={790} y={wy + 40} width={26} height={40} fill="#FFB703" opacity={0.7} />
+                    </g>
+                  ))}
+                </g>
+              ))}
+              {Array.from({ length: 28 }).map((_, i) => {
                 const lx = random(`slx-${i}`) * 1080;
                 const ly = ((random(`sly-${i}`) * 1920 + globalFrame * 55) % 1920);
                 return <line key={i} x1={lx} y1={ly} x2={lx} y2={ly + 140} stroke="rgba(0,245,212,0.38)" strokeWidth={3} strokeLinecap="round" />;

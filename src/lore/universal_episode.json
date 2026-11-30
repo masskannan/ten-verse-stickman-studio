@@ -24,7 +24,7 @@
         "x": 1600,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -39,7 +39,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "flow"
       },
       "other": {
@@ -48,7 +48,7 @@
         "x": 1600,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -62,7 +62,7 @@
         "x": 1600,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       },
       "other": {
         "variant": "citizen",
@@ -71,7 +71,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "walk",
-        "eye": "crescent",
+        "eye": "slit",
         "ball": true
       }
     },
@@ -190,7 +190,7 @@
       "hero": {
         "variant": "hero05",
         "fromX": 330,
-        "x": 470,
+        "x": 510,
         "fromY": 1580,
         "y": 1580,
         "pose": "run",
@@ -200,11 +200,11 @@
       "other": {
         "variant": "citizen",
         "fromX": 290,
-        "x": 340,
+        "x": 320,
         "fromY": 1605,
         "y": 1580,
         "pose": "pulled",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -219,7 +219,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "chestThud",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "droop",
         "flipX": true
       },
@@ -230,7 +230,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -245,7 +245,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "wave",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "droop",
         "flipX": true
       },
@@ -256,7 +256,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "foreheadTap",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -349,7 +349,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "duck",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "flow",
         "ball": true,
         "flipX": true
@@ -361,7 +361,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -386,7 +386,7 @@
         "x": 1600,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent"
+        "eye": "slit"
       }
     },
     {
@@ -528,7 +528,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "flow"
       },
       "other": {
@@ -554,7 +554,7 @@
         "fromY": 1580,
         "y": 1580,
         "pose": "idle",
-        "eye": "crescent",
+        "eye": "slit",
         "scarf": "flow"
       },
       "other": {
