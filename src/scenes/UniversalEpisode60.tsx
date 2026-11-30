@@ -32,7 +32,7 @@ const ShotRenderer: React.FC<{
     <AbsoluteFill>
       <div style={{ width, height, transform: `translate(${sx}px, ${sy}px) scale(${zoom})`, transformOrigin: '50% 62%' }}>
         <svg viewBox="0 0 1080 1920" width={width} height={height} style={{ position: 'absolute', inset: 0 }}>
-          <LivingCarbonyxStreet frame={globalFrame} scrollY={scrollY} />
+          <LivingCarbonyxStreet floatX={Math.sin(globalFrame * 0.02) * 8} floatY={Math.cos(globalFrame * 0.015) * 5} frame={globalFrame} width={width} height={height} scrollY={scrollY} />
           {hx < 1300 && hy >= 1300 && <ellipse cx={hx} cy={1495} rx={64} ry={12} fill="rgba(0,0,0,0.45)" />}
           {ox < 1300 && oy >= 1300 && <ellipse cx={ox} cy={1495} rx={60} ry={11} fill="rgba(0,0,0,0.42)" />}
           <BoneStickman x={hx} y={hy} pose={hero.pose} eyeMode={hero.eye} scarfMood={hero.scarf ?? 'flow'} variant={hero.variant ?? 'hero05'} flipX={hero.flipX} holdingBall={hero.ball} />
@@ -59,7 +59,7 @@ export const UniversalEpisode60: React.FC = () => {
     return { ...sh, offset, dur };
   });
   return (
-    <AbsoluteFill style={{ backgroundColor: colors.bgVoid }}>
+    <AbsoluteFill style={{ backgroundColor: colors.bg }}>
       <SvgCinemaDefs />
       <BgMesh frame={frame} />
       <Audio src={staticFile('audio/broken_lantern_sfx.wav')} />
@@ -73,7 +73,7 @@ export const UniversalEpisode60: React.FC = () => {
         DIM-01 · CARBONYX · EP.01
       </div>
       {frame > durationInFrames - 60 && (
-        <div style={{ position: 'absolute', bottom: 310, width: '100%', textAlign: 'center', color: colors.crimson, fontFamily: 'sans-serif', fontSize: 38, fontWeight: 800, letterSpacing: 3 }}>
+        <div style={{ position: 'absolute', bottom: 310, width: '100%', textAlign: 'center', color: '#FF003C', fontFamily: 'sans-serif', fontSize: 38, fontWeight: 800, letterSpacing: 3 }}>
           EP.02? · @tech_with_kanna
         </div>
       )}
