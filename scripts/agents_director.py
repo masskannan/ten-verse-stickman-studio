@@ -14,6 +14,13 @@ def load_key(env_name: str, vault_file: str) -> str:
 GROQ_KEY = load_key("GROQ_API_KEY", "GROQ_API_KEY.key")
 NVIDIA_KEY = load_key("NVIDIA_API_KEY", "NVIDIA_API_KEY.key")
 
+
+def load_cloud_skills_brain() -> str:
+    chunks = []
+    for md in sorted(Path("skills_brain").rglob("*.md")):
+        chunks.append(f"### {md.parent.name}/{md.name}\n" + md.read_text(encoding="utf-8", errors="ignore")[:1800])
+    return "\n\n".join(chunks)[:6000]
+
 SCHEMA_GUIDE = """Return ONLY valid JSON matching:
 {"title":"string","fps":30,"shots":[{"id":"s01","durSec":2.5,"camZoom":1.2,"hero":{"x":540,"y":1460,"pose":"landing","eye":"flare","scarf":"bristle","flipX":false,"ball":false},"other":{"variant":"void00","x":740,"y":1460,"pose":"shield","eye":"slit","flipX":true,"ball":false}}]}
 Valid pose: idle,walk,run,duck,tripFall,landing,pulled,shield,punchCombo,foreheadTap,chestThud,facepalm,wave
@@ -38,7 +45,7 @@ if __name__ == "__main__":
 
     out_path = Path("src/lore/universal_episode.json")
     if args.idea and GROQ_KEY:
-        raw = call_chat("https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, "llama-3.3-70b-versatile", f"{SCHEMA_GUIDE}\nCreate a high-energy stickman action episode for: {args.idea}")
+        raw = call_chat("https://api.groq.com/openai/v1/chat/completions", GROQ_KEY, "llama-3.3-70b-versatile", f"{load_cloud_skills_brain()}\n\n{SCHEMA_GUIDE}\nCreate a high-energy stickman action episode for: {args.idea}")
         raw = raw[raw.find("{"):raw.rfind("}") + 1]
         if NVIDIA_KEY:
             raw = call_chat("https://integrate.api.nvidia.com/v1/chat/completions", NVIDIA_KEY, "meta/llama-3.1-70b-instruct", f"Fix any shot durSec > 4.0 or invalid pose and return ONLY clean JSON:\n{raw}")
