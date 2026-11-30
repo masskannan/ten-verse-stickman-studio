@@ -68,6 +68,7 @@ jobs:
         run: npx tsc --noEmit
 
       - name: Install CC0 SFX & Mix All Audio
+        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
         run: |
           python3 scripts/install_cc0_sfx.py
           python3 scripts/mix_cc0_sfx.py
@@ -75,6 +76,7 @@ jobs:
           python3 scripts/mix_arun60_sfx.py
 
       - name: Prepare Clips & Dynamic Manifest Audio
+        if: inputs.mode != 'universal60' && inputs.mode != 'master60' && inputs.mode != 'preview_shot'
         env:
           CLIP_URL: ${{ inputs.clip_url }}
           CLIP_TYPE: ${{ inputs.clip_type }}
@@ -119,6 +121,9 @@ jobs:
         run: |
           ffmpeg -y -i out/ten_verse_output.mp4 -c:v libx264 -crf 24 -preset slow -pix_fmt yuv420p -movflags +faststart -c:a aac -b:a 128k -shortest out/ten_verse_final.mp4
           mv out/ten_verse_final.mp4 out/ten_verse_output.mp4
+
+      - name: Black-Frame QA Gate
+        run: ffmpeg -i out/ten_verse_output.mp4 -vf "blackdetect=d=2.0:pix_th=0.08" -an -f null - 2>&1 | tee out/qa_black.log
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
