@@ -1,4 +1,4 @@
-import argparse, math, subprocess, wave
+import argparse, math, subprocess, time, wave
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
@@ -53,7 +53,15 @@ def make_wav(out_wav: Path):
     ins, filts = ["-i", str(bed_wav)], []
     for idx, (ms, line) in enumerate(beats):
         mp3 = out_wav.with_name(f"v{idx}.mp3")
-        subprocess.run(["edge-tts", "--voice", "en-US-AndrewNeural", "--rate=-2%", "--text", line, "--write-media", str(mp3)], check=True)
+        for attempt in range(4):
+            voice = "en-US-AndrewNeural" if attempt < 2 else "en-US-GuyNeural"
+            r = subprocess.run(["edge-tts", "--voice", voice, "--rate=-2%", "--text", line, "--write-media", str(mp3)])
+            if r.returncode == 0 and mp3.exists() and mp3.stat().st_size > 1000:
+                break
+            time.sleep(1.5 * (attempt + 1))
+        else:
+            raise RuntimeError(f"edge-tts failed for {mp3}")
+        time.sleep(0.5)
         ins += ["-i", str(mp3)]
         filts.append(f"[{idx+1}:a]adelay={ms}|{ms},volume=1.35[a{idx}]")
     mix_in = "[0:a]" + "".join(f"[a{i}]" for i in range(len(beats)))
