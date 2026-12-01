@@ -1,0 +1,6 @@
+{
+  "hooks": [
+    {"type": "Question", "template": "Can a tiny {delta} change create total {outcome}?"},
+    {"type": "Secret", "template": "Why does {pattern} always lock at {angle}?"}
+  ]
+}

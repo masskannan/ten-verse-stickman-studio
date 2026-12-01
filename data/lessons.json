@@ -1,0 +1,6 @@
+{
+  "lessons": [
+    "Keep bottom text at y=1210 and @Techwithkanna watermark at y=415 to avoid YouTube Shorts UI overlap.",
+    "Always generate TTS first and measure ffprobe duration before rendering scenes (0ms desync)."
+  ]
+}
