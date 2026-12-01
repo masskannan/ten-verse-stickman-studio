@@ -8,7 +8,9 @@ on:
         description: 'Episode to render'
         default: 'ep02_pythagoras'
         type: choice
-        options: [ep02_pythagoras, ep01_chaos]
+        options:
+          - ep02_pythagoras
+          - ep01_chaos
 jobs:
   produce:
     runs-on: ubuntu-latest
@@ -21,18 +23,21 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python3 scripts/tg_notify.py "🔄 Step 1/4: Installing FFmpeg, Audio & Video Engine..."
+        run: |
+          python3 scripts/tg_notify.py "Step 1/4 - Installing FFmpeg and Audio Engine"
       - name: Install Deps
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core && pip install numpy pillow edge-tts
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core
+          pip install numpy pillow edge-tts
       - name: Render Audio-First & QA
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           EP="${{ inputs.episode || 'ep02_pythagoras' }}"
-          python3 scripts/tg_notify.py "🎬 Step 2/4: Rendering $EP (Audio-First + .ass Captions)..."
+          python3 scripts/tg_notify.py "Step 2/4 - Rendering $EP (Audio-First + Captions)"
           python3 scripts/theory_pipeline.py --episode "$EP" --out out/daily_theory.mp4
-          python3 scripts/tg_notify.py "🔍 Step 3/4: Running 36-Frame Contact Sheet & FFmpeg QA..."
+          python3 scripts/tg_notify.py "Step 3/4 - Running 36-Frame Contact Sheet QA"
           ffmpeg -y -i out/daily_theory.mp4 -vf "fps=0.6,scale=270:-1,tile=6x6" -frames:v 1 out/contact_sheet.png
           ffmpeg -i out/daily_theory.mp4 -vf "blackdetect=d=0.5:pix_th=0.05" -f null - 2>&1 | tail -n 10
       - name: Deliver to Telegram
@@ -42,7 +47,7 @@ jobs:
         run: |
           EP="${{ inputs.episode || 'ep02_pythagoras' }}"
           META=$(cat out/daily_theory.json || echo "{}")
-          python3 scripts/tg_notify.py "✅ Step 4/4: $EP Ready! Best Upload Time: 6:12 PM IST."
-          curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F photo=@out/contact_sheet.png -F caption="🔍 36-Frame QA ($EP)" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" > /dev/null
-          curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F video=@out/daily_theory.mp4 -F caption="🚀 READY TO UPLOAD ($EP) · Best Time: 6:12 PM IST" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" > /dev/null
+          python3 scripts/tg_notify.py "Step 4/4 - $EP Ready! Upload at 6:12 PM IST"
+          curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F photo=@out/contact_sheet.png -F caption="36-Frame QA ($EP)" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendPhoto" > /dev/null
+          curl -s -F chat_id="$TELEGRAM_CHAT_ID" -F video=@out/daily_theory.mp4 -F caption="READY TO UPLOAD ($EP) - Best Time 6:12 PM IST" "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendVideo" > /dev/null
           curl -s -X POST "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" -d chat_id="$TELEGRAM_CHAT_ID" --data-urlencode text="$META" > /dev/null
