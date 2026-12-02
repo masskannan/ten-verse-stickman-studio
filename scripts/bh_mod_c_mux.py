@@ -1,15 +1,15 @@
 import glob, json, os, subprocess
 tl = json.load(open("out/mod_c_tl.json")); total_s, beats = tl["total_s"], tl["beats"]
 manim_mp4 = glob.glob("media/videos/bh_mod_c_manim/**/ModuleCScene.mp4", recursive=True)[0]
-d7 = sum((b["end_ms"]-b["start_ms"]+350)/1000.0 for b in beats if b["sc"]=="s7")
-d8 = sum((b["end_ms"]-b["start_ms"]+350)/1000.0 for b in beats if b["sc"]=="s8")
-d9 = sum((b["end_ms"]-b["start_ms"]+350)/1000.0 for b in beats if b["sc"]=="s9") + 1.0
-subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#03050A:s=1920x1080:r=30:d={d7:.3f}", "-c:v", "libx264", "out/bg_c7.mp4"], check=True)
-if os.path.exists("out/nasa/pullback.mp4"):
-    subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", "out/nasa/pullback.mp4", "-t", f"{d8:.3f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-c:v", "libx264", "-pix_fmt", "yuv420p", "out/bg_c8.mp4"], check=True)
-else:
-    subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#03050A:s=1920x1080:r=30:d={d8:.3f}", "-c:v", "libx264", "out/bg_c8.mp4"], check=True)
-subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#03050A:s=1920x1080:r=30:d={d9:.3f}", "-c:v", "libx264", "out/bg_c9.mp4"], check=True)
+def sd(sc): return sum((b["end_ms"]-b["start_ms"]+350)/1000.0 for b in beats if b["sc"]==sc)
+def prep(src, dur, out_p):
+    if os.path.exists(src) and os.path.getsize(src) > 100000:
+        subprocess.run(["ffmpeg", "-y", "-stream_loop", "-1", "-i", src, "-t", f"{dur:.3f}", "-vf", "scale=1920:1080:force_original_aspect_ratio=increase,crop=1920:1080,fps=30", "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-pix_fmt", "yuv420p", out_p], check=True)
+    else:
+        subprocess.run(["ffmpeg", "-y", "-f", "lavfi", "-i", f"color=c=#03050A:s=1920x1080:r=30:d={dur:.3f}", "-c:v", "libx264", out_p], check=True)
+prep("out/nasa/flaring.mp4", sd("s7"), "out/bg_c7.mp4")
+prep("out/nasa/pullback.mp4", sd("s8"), "out/bg_c8.mp4")
+prep("out/nasa/approach.mp4", sd("s9") + 1.0, "out/bg_c9.mp4")
 open("out/bg_c_list.txt", "w").write("file 'bg_c7.mp4'\nfile 'bg_c8.mp4'\nfile 'bg_c9.mp4'\n")
 subprocess.run(["ffmpeg", "-y", "-f", "concat", "-safe", "0", "-i", "out/bg_c_list.txt", "-c", "copy", "out/bg_c_full.mp4"], check=True)
 vin = ["-i", "out/bg_c_full.mp4", "-i", manim_mp4, "-i", "out/mod_c_bgm.wav"]; fp, lbl = [], []
