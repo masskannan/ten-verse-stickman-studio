@@ -1,8 +1,8 @@
-import json, subprocess
+import glob, subprocess
 from three_body_audio import build_audio_and_subs
 
 total_s, beats = build_audio_and_subs()
-raw = "media/videos/three_body_manim/1920p30/ThreeBodyScene.mp4"
+raw = glob.glob("media/videos/three_body_manim/**/ThreeBodyScene.mp4", recursive=True)[0]
 vin = ["-i", raw, "-i", "out/bgm.wav"]
 fp, lbl = [], []
 for i, b in enumerate(beats):

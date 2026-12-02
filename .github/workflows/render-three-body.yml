@@ -13,13 +13,13 @@ jobs:
       - name: Install Manim & Deps
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
-          pip install manim numpy edge-tts gTTS
+          pip install -r requirements.txt
       - name: Render Manim & Mux
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          manim -qh --fps 30 scripts/three_body_manim.py ThreeBodyScene
+          PYTHONPATH=scripts manim -r 1080,1920 --fps 30 scripts/three_body_manim.py ThreeBodyScene
           python3 scripts/mux_manim.py
           if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
             curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "video=@out/three_body.mp4" -F "caption=EP.02 Three-Body (Manim 3b1b Edition) Ready!" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendVideo"

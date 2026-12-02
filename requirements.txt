@@ -1,0 +1,5 @@
+manim
+numpy
+edge-tts
+gTTS
+pillow
