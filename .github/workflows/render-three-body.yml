@@ -9,24 +9,25 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install deps
+          cache: "pip"
+      - name: Install Manim & Deps
         run: |
-          sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core espeak-ng
-          pip install -U numpy pillow edge-tts gTTS
-      - name: Render & QA
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+          pip install manim numpy edge-tts gTTS
+      - name: Render Manim & Mux
         env:
-          TG_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
-          python3 scripts/three_body_reel.py
-          ffmpeg -i out/three_body.mp4 -vf "blackdetect=d=0.5:pic_th=0.98" -f null - 2>&1 | tail -n 20 || true
-          if [ -n "$TG_BOT_TOKEN" ] && [ -n "$TG_CHAT_ID" ]; then
-            curl -s -F "chat_id=$TG_CHAT_ID" -F "video=@out/three_body.mp4" -F "caption=EP.02 Three-Body Problem Ready!" "https://api.telegram.org/bot$TG_BOT_TOKEN/sendVideo"
-            curl -s -F "chat_id=$TG_CHAT_ID" -F "photo=@out/contact_sheet.png" -F "caption=36-Frame QA Sheet" "https://api.telegram.org/bot$TG_BOT_TOKEN/sendPhoto"
+          manim -qh --fps 30 scripts/three_body_manim.py ThreeBodyScene
+          python3 scripts/mux_manim.py
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "video=@out/three_body.mp4" -F "caption=EP.02 Three-Body (Manim 3b1b Edition) Ready!" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendVideo"
+            curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "photo=@out/contact_sheet.png" -F "caption=36-Frame QA Sheet" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendPhoto"
           fi
       - uses: actions/upload-artifact@v4
         with:
-          name: three-body-output
+          name: three-body-manim
           path: |
             out/three_body.mp4
             out/contact_sheet.png
