@@ -17,7 +17,7 @@ BEATS = [
      "RARE MIRACLE (1993)", "THE FIGURE-8 ORBIT", "ORDER HIDING INSIDE CHAOS"),
     ("b7", "Our closest neighbor, Alpha Centauri, is a real three-star system doing this dance right now.",
      "ALPHA CENTAURI · 4.37 LY", "REAL 3-STAR SYSTEM", "ALPHA A + B + PROXIMA"),
-    ("b8", "And what happens when one of these stars falls into a Black Hole? That story is coming next.",
+    ("b8", "Next episode: when a star falls into a Black Hole, time itself freezes at the edge. Watch that simulation next.",
      "COMING NEXT...", "STAR VS BLACK HOLE", "STAY TUNED FOR PART 2"),
 ]
 

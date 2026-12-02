@@ -27,8 +27,8 @@ def rk4_traj(p0, v0, m, steps=300, dt=0.02):
 class ThreeBodyScene(MovingCameraScene):
     def construct(self):
         total_s, beats = build_audio_and_subs()
-        CY = 1.15
-        grid = NumberPlane(x_range=[-4,4,1], y_range=[-3,5,1], background_line_style={"stroke_color":"#122033","stroke_width":1,"stroke_opacity":0.5}).move_to([0, CY, 0])
+        CY = 1.45
+        grid = NumberPlane(x_range=[-4,4,1], y_range=[-3,5,1], background_line_style={"stroke_color":"#16263A","stroke_width":1,"stroke_opacity":0.35}, axis_config={"stroke_opacity":0.12}).move_to([0, CY, 0])
         hud_h1 = Text(beats[0]["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color=WHITE).move_to([0, 6.2, 0])
         hud_h2 = Text(beats[0]["h2"], font="DejaVu Sans", weight=BOLD, font_size=22, color="#00E5FF").move_to([0, 5.55, 0])
         wm = Text("@Techwithkanna", font="DejaVu Sans", font_size=18, color="#888899").move_to([0, 4.7, 0])
@@ -113,11 +113,14 @@ class ThreeBodyScene(MovingCameraScene):
 
         for idx, b in enumerate(beats):
             set_hud(b); dur = max(1.0, (b["end_ms"] - b["start_ms"] + 90) / 1000.0)
-            if idx == 0: run_orbit(t1, ["#00E5FF","#FFD54F"], ["SUN A","SUN B"], dur, sc=1.7, mode="two")
-            elif idx == 1: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","3RD SUN"], dur, sc=1.5, mode="tug")
-            elif idx == 2: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","3RD SUN"], dur, sc=1.45, mode="ej")
+            if idx == 0: run_orbit(t1, ["#00E5FF","#FFD54F"], ["SUN A","SUN B"], dur, sc=1.3, mode="two")
+            elif idx == 1: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","3RD SUN"], dur, sc=1.2, mode="tug")
+            elif idx == 2: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","3RD SUN"], dur, sc=1.3, mode="ej")
             elif idx == 3: run_split(t3a, t3b, dur)
-            elif idx == 4: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","SUN C"], dur, sc=1.4, mode="temp")
-            elif idx == 5: run_orbit(t4, ["#00E5FF","#FFD54F","#FF4081"], ["STAR 1","STAR 2","STAR 3"], dur, sc=2.1, mode="fig8")
-            elif idx == 6: run_orbit(t7, ["#00E5FF","#FFD54F","#FF4081"], ["ALPHA A","ALPHA B","PROXIMA"], dur, sc=1.35, mode="std")
-            else: run_orbit(t1, ["#00E5FF","#FFD54F"], ["STAR A","STAR B"], dur, sc=1.6, mode="bh")
+            elif idx == 4: run_orbit(t2, ["#00E5FF","#FFD54F","#FF4081"], ["SUN A","SUN B","SUN C"], dur, sc=1.28, mode="temp")
+            elif idx == 5: run_orbit(t4, ["#00E5FF","#FFD54F","#FF4081"], ["STAR 1","STAR 2","STAR 3"], dur, sc=1.95, mode="fig8")
+            elif idx == 6: run_orbit(t7, ["#00E5FF","#FFD54F","#FF4081"], ["ALPHA A","ALPHA B","PROXIMA"], dur, sc=1.2, mode="std")
+            else:
+                th = np.linspace(0, 12.5, 240); rr = np.linspace(1.35, 0.08, 240)
+                t_bh = np.stack([np.column_stack([rr*np.cos(th), rr*np.sin(th)]), np.column_stack([-1.1*np.cos(th*0.4), -1.1*np.sin(th*0.4)])], axis=1)
+                run_orbit(t_bh, ["#00E5FF","#FFD54F"], ["DOOMED STAR","COMPANION"], dur, sc=1.3, mode="bh")
