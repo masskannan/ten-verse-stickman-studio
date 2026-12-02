@@ -15,7 +15,7 @@ class ModuleCScene(Scene):
         t_main = Text(beats[0]["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color="#FFF4E0").move_to([0, 3.85, 0])
         t_sub = Text(beats[0]["h2"], font="DejaVu Sans", font_size=20, color="#FFB347").move_to([0, 3.35, 0])
         wm = Text("@Techwithkanna · DEEP SPACE POV", font="DejaVu Sans", font_size=18, color="#7FB3D5").move_to([-5.2, 4.05, 0])
-        self.add(wm, t_main, t_sub)
+        self.wait(0.3); self.add(wm, t_main, t_sub)
         for b in beats:
             t_main.become(Text(b["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color="#FFF4E0").move_to([0, 3.85, 0]))
             t_sub.become(Text(b["h2"], font="DejaVu Sans", font_size=20, color="#FFB347").move_to([0, 3.35, 0]))
