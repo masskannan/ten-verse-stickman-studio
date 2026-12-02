@@ -22,7 +22,7 @@ def fetch_all():
         "3-Pulling_back": "pullback.mp4", "4-Black_hole_up_close": "upclose.mp4",
         "5-Black_hole_grid_approach": "grid.mp4", "6-Black_hole_grid_flyover": "flyover.mp4"
     })
-    dl_from_page("https://svs.gsfc.nasa.gov/11110/", {"11110_Flaring": "flaring.mp4"})
-    dl_from_page("https://svs.gsfc.nasa.gov/20228/", {"20228": "shred.mp4", "TDE": "shred.mp4"})
+    dl_from_page("https://svs.gsfc.nasa.gov/11110/", {"": "flaring.mp4"})
+    dl_from_page("https://svs.gsfc.nasa.gov/20228/", {"": "shred.mp4"})
 
 if __name__ == "__main__": fetch_all()

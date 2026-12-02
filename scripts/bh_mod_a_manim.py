@@ -18,7 +18,7 @@ class ModuleAScene(Scene):
         )
         t_main = Text(beats[0]["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color=WHITE).move_to([0, 3.85, 0])
         t_sub = Text(beats[0]["h2"], font="DejaVu Sans", font_size=20, color="#7FB3D5").move_to([0, 3.35, 0])
-        self.wait(0.3); self.add(hud, t_main, t_sub)
+        self.wait(0.3); self.wait(0.3); self.add(hud, t_main, t_sub)
 
         def set_lbl(b):
             t_main.become(Text(b["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color=WHITE).move_to([0, 3.85, 0]))
