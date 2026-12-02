@@ -32,7 +32,7 @@ class ThreeBodyScene(MovingCameraScene):
         hud_h1 = Text(beats[0]["h1"], font="DejaVu Sans", weight=BOLD, font_size=34, color=WHITE).move_to([0, 6.2, 0])
         hud_h2 = Text(beats[0]["h2"], font="DejaVu Sans", weight=BOLD, font_size=22, color="#00E5FF").move_to([0, 5.55, 0])
         wm = Text("@Techwithkanna", font="DejaVu Sans", font_size=18, color="#888899").move_to([0, 4.7, 0])
-        bot_box = RoundedRectangle(corner_radius=0.18, width=6.6, height=0.65, color="#FFD54F", stroke_width=2, fill_color="#111118", fill_opacity=0.85).move_to([0, -1.75, 0])
+        bot_box = RoundedRectangle(corner_radius=0.18, width=7.2, height=0.68, color="#FFD54F", stroke_width=2, fill_color="#111118", fill_opacity=0.85).move_to([0, -1.75, 0])
         bot = Text(beats[0]["bot"], font="DejaVu Sans", weight=BOLD, font_size=22, color="#FFD54F").move_to([0, -1.75, 0])
         self.add(grid, hud_h1, hud_h2, wm, bot_box, bot)
 
@@ -43,7 +43,7 @@ class ThreeBodyScene(MovingCameraScene):
 
         def make_star(col, lbl):
             c = Dot(radius=0.14, color=WHITE); g = Dot(radius=0.36, color=col, fill_opacity=0.35); r = Dot(radius=0.55, color=col, fill_opacity=0.12)
-            t = Text(lbl, font="DejaVu Sans", weight=BOLD, font_size=16, color=col).add_updater(lambda m: m.next_to(c, DOWN, buff=0.16))
+            t = Text(lbl, font="DejaVu Sans", weight=BOLD, font_size=20, color=col).add_updater(lambda m: m.next_to(c, DOWN, buff=0.16))
             g.add_updater(lambda m: m.move_to(c.get_center())); r.add_updater(lambda m: m.move_to(c.get_center()))
             return c, VGroup(r, g, c, t)
 
@@ -58,7 +58,7 @@ class ThreeBodyScene(MovingCameraScene):
             ex = VGroup()
             if mode == "two":
                 ex.add(DashedVMobject(Circle(radius=0.8*sc, color="#2A4A6A"), num_dashes=36).move_to([0, cy, 0]))
-                ex.add(Text("+ CENTER OF MASS", font="DejaVu Sans", font_size=15, color="#5588AA").move_to([0, cy-0.25, 0]))
+                ex.add(Text("+ CENTER OF MASS", font="DejaVu Sans", font_size=18, color="#5588AA").move_to([0, cy-0.25, 0]))
             elif mode in ("tug", "ej"):
                 for a, b in [(0,1), (1,2), (0,2)]:
                     ex.add(always_redraw(lambda i=a, j=b: DashedLine(stars[i][0].get_center(), stars[j][0].get_center(), color="#666699", stroke_width=2)))
@@ -70,7 +70,7 @@ class ThreeBodyScene(MovingCameraScene):
                 earth = Dot([0, cy, 0], radius=0.18, color="#50C8FF")
                 tbar = Rectangle(width=0.22, height=2.2, color="#666688").move_to([-3.2, cy, 0])
                 tfill = always_redraw(lambda: Rectangle(width=0.18, height=0.4+1.7*(int(vt.get_value()*6)%2), fill_color="#50C8FF" if int(vt.get_value()*6)%2==0 else "#FF5032", fill_opacity=0.9, stroke_width=0).move_to([-3.2, cy-0.9+(0.2+0.85*(int(vt.get_value()*6)%2)), 0]))
-                tlbl = always_redraw(lambda: Text("EARTH: -180°C (ICE)" if int(vt.get_value()*6)%2==0 else "EARTH: +400°C (FIRE)", font="DejaVu Sans", weight=BOLD, font_size=20, color="#50C8FF" if int(vt.get_value()*6)%2==0 else "#FF5032").move_to([0, -0.85, 0]))
+                tlbl = always_redraw(lambda: Text("HYPOTHETICAL: EXTREME ICE" if int(vt.get_value()*6)%2==0 else "HYPOTHETICAL: EXTREME HEAT", font="DejaVu Sans", weight=BOLD, font_size=20, color="#50C8FF" if int(vt.get_value()*6)%2==0 else "#FF5032").move_to([0, -0.85, 0]))
                 ex.add(earth, tbar, tfill, tlbl)
             elif mode == "fig8":
                 pts = [[traj[k, 0, 0]*sc, cy + traj[k, 0, 1]*sc, 0] for k in range(0, len(traj), 3)]
@@ -78,7 +78,7 @@ class ThreeBodyScene(MovingCameraScene):
             elif mode == "bh":
                 bh_ring = Circle(radius=0.58, color="#FF8C00", stroke_width=8).move_to([0, cy, 0])
                 bh_core = Dot([0, cy, 0], radius=0.48, color=BLACK)
-                ex.add(bh_ring, bh_core, Text("EVENT HORIZON", font="DejaVu Sans", weight=BOLD, font_size=16, color="#FF8C00").move_to([0, cy-0.8, 0]))
+                ex.add(bh_ring, bh_core, Text("EVENT HORIZON", font="DejaVu Sans", weight=BOLD, font_size=20, color="#FF8C00").move_to([0, cy-0.8, 0]))
             self.add(ex); self.play(vt.animate.set_value(1.0), run_time=dur, rate_func=linear)
             for c, g in stars: c.clear_updaters(); self.remove(g)
             for tr in trails: self.remove(tr)
@@ -88,9 +88,9 @@ class ThreeBodyScene(MovingCameraScene):
             vt = ValueTracker(0.0)
             b1 = RoundedRectangle(corner_radius=0.15, width=7.2, height=2.3, color="#00E5FF", stroke_width=2).move_to([0, 2.55, 0])
             b2 = RoundedRectangle(corner_radius=0.15, width=7.2, height=2.3, color="#FF8C00", stroke_width=2).move_to([0, -0.15, 0])
-            l1 = Text("UNIVERSE A (ORIGINAL)", font="DejaVu Sans", weight=BOLD, font_size=17, color="#00E5FF").move_to([0, 3.45, 0])
-            l2 = Text("UNIVERSE B (+0.0001 SHIFT)", font="DejaVu Sans", weight=BOLD, font_size=17, color="#FF8C00").move_to([0, 0.75, 0])
-            dl = always_redraw(lambda: Text(f"DIVERGENCE: {np.linalg.norm(t_a[min(len(t_a)-1,int(vt.get_value()*(len(t_a)-1)))]-t_b[min(len(t_b)-1,int(vt.get_value()*(len(t_b)-1)))])*1000:.1f}%", font="DejaVu Sans", weight=BOLD, font_size=20, color="#FF8C00").move_to([0, 1.2, 0]))
+            l1 = Text("UNIVERSE A (ORIGINAL)", font="DejaVu Sans", weight=BOLD, font_size=19, color="#00E5FF").move_to([0, 3.45, 0])
+            l2 = Text("UNIVERSE B (+0.0001 SHIFT)", font="DejaVu Sans", weight=BOLD, font_size=19, color="#FF8C00").move_to([0, 0.75, 0])
+            dl = always_redraw(lambda: Text(f"ILLUSTRATIVE DIVERGENCE: {np.linalg.norm(t_a[min(len(t_a)-1,int(vt.get_value()*(len(t_a)-1)))]-t_b[min(len(t_b)-1,int(vt.get_value()*(len(t_b)-1)))])*1000:.1f}%", font="DejaVu Sans", weight=BOLD, font_size=20, color="#FF8C00").move_to([0, 1.2, 0]))
             sa = [Dot(radius=0.1, color=c) for c in ["#00E5FF", "#FFD54F", "#FF4081"]]
             sb = [Dot(radius=0.1, color=c) for c in ["#00E5FF", "#FFD54F", "#FF4081"]]
             ta = [TracedPath(sa[i].get_center, stroke_color="#00E5FF", stroke_width=3, dissipating_time=1.5) for i in range(3)]
