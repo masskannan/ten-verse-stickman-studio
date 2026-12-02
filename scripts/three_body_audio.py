@@ -16,13 +16,23 @@ BEATS = [
 ]
 
 async def _tts(text, out_mp3):
-    for i, v in enumerate(["en-US-AndrewNeural", "en-US-GuyNeural"] * 2):
+    for i, v in enumerate(["en-US-AndrewNeural", "en-US-GuyNeural"]):
         try:
             await edge_tts.Communicate(text, v, rate="+12%").save(out_mp3)
             return
-        except Exception:
-            await asyncio.sleep(0.5 * (2 ** i))
-    raise RuntimeError(f"TTS failed: {out_mp3}")
+        except Exception as e:
+            print("edge-tts warn:", e)
+            await asyncio.sleep(0.5)
+    try:
+        from gtts import gTTS
+        gTTS(text=text, lang="en").save(out_mp3)
+        subprocess.run(["ffmpeg", "-y", "-i", out_mp3, "-filter:a", "atempo=1.18", out_mp3 + ".tmp.mp3"], check=True)
+        os.replace(out_mp3 + ".tmp.mp3", out_mp3)
+        return
+    except Exception as e:
+        print("gTTS warn:", e)
+    subprocess.run(["espeak-ng", "-s", "165", "-w", out_mp3 + ".wav", text], check=True)
+    subprocess.run(["ffmpeg", "-y", "-i", out_mp3 + ".wav", out_mp3], check=True)
 
 def ffprobe_dur(path):
     return float(subprocess.check_output(
