@@ -40,6 +40,7 @@ def ffprobe_dur(path):
          "-of", "default=noprint_wrappers=1:nokey=1", path], text=True).strip())
 
 def build_audio_and_subs():
+    os.makedirs("out/tts", exist_ok=True)
     timeline, cur_ms = [], 120
     for bid, line, h1, h2, bot in BEATS:
         mp3 = f"out/tts/{bid}.mp3"

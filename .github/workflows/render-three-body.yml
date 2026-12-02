@@ -15,8 +15,8 @@ jobs:
           pip install -U numpy pillow edge-tts gTTS
       - name: Render & QA
         env:
-          TG_BOT_TOKEN: ${{ secrets.TG_BOT_TOKEN || secrets.TELEGRAM_BOT_TOKEN }}
-          TG_CHAT_ID: ${{ secrets.TG_CHAT_ID || secrets.TELEGRAM_CHAT_ID || '5819971947' }}
+          TG_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TG_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           python3 scripts/three_body_reel.py
           ffmpeg -i out/three_body.mp4 -vf "blackdetect=d=0.5:pic_th=0.98" -f null - 2>&1 | tail -n 20 || true
