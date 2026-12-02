@@ -6,7 +6,7 @@ def fetch_nasa_14619():
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     html = urllib.request.urlopen(req, timeout=25).read().decode("utf-8", "ignore")
     links = re.findall(r'(?:https://svs\.gsfc\.nasa\.gov)?(/vis/[^\s"\']*-HD\.mp4)', html)
-    targets = {"1-Approaching": "approach.mp4", "4-Black_hole_up_close": "upclose.mp4", "5-Black_hole_grid_approach": "grid.mp4"}
+    targets = {"1-Approaching": "approach.mp4", "4-Black_hole_up_close": "upclose.mp4", "5-Black_hole_grid_approach": "grid.mp4", "3-Pulling_back": "pullback.mp4"}
     for key, fname in targets.items():
         out_p = f"out/nasa/{fname}"
         if os.path.exists(out_p) and os.path.getsize(out_p) > 100000: continue

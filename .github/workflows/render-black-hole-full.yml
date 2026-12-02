@@ -1,0 +1,39 @@
+name: Render Full 7.5m Black Hole Documentary
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Render All 3 Modules & Merge
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 scripts/bh_assets.py || true
+          PYTHONPATH=scripts manim -r 1920,1080 --fps 30 scripts/bh_mod_a_manim.py ModuleAScene
+          PYTHONPATH=scripts manim -r 1920,1080 --fps 30 scripts/bh_mod_b_manim.py ModuleBScene
+          PYTHONPATH=scripts manim -r 1920,1080 --fps 30 scripts/bh_mod_c_manim.py ModuleCScene
+          python3 scripts/bh_mod_a_mux.py && python3 scripts/bh_mod_b_mux.py && python3 scripts/bh_mod_c_mux.py
+          printf "file 'bh_module_a.mp4'\nfile 'bh_module_b.mp4'\nfile 'bh_module_c.mp4'\n" > out/full_list.txt
+          ffmpeg -y -f concat -safe 0 -i out/full_list.txt -vf "eq=contrast=1.06:saturation=1.05,vignette=PI/5" -c:v libx264 -preset medium -crf 20 -pix_fmt yuv420p -colorspace bt709 -color_primaries bt709 -color_trc bt709 -color_range tv -movflags +faststart -c:a copy out/black_hole_doc.mp4
+          ffmpeg -y -i out/black_hole_doc.mp4 -vf "fps=36/440,scale=320:180,tile=6x6" -frames:v 1 out/bh_full_sheet.png
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "photo=@out/bh_full_sheet.png" -F "caption=Full 7.5m Black Hole Doc (Color-Graded) 36-Frame QA" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendPhoto"
+            [ $(stat -c%s out/black_hole_doc.mp4) -lt 49000000 ] && curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "video=@out/black_hole_doc.mp4" -F "caption=Full 7.5m Black Hole Doc Ready!" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendVideo" || true
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: black-hole-full-1080p
+          path: |
+            out/black_hole_doc.mp4
+            out/bh_full_sheet.png
