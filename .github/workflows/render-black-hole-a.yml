@@ -1,0 +1,36 @@
+name: Render Black Hole Module A
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Install deps
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libcairo2-dev libpango1.0-dev pkg-config fonts-dejavu-core
+          pip install -r requirements.txt
+      - name: Fetch NASA & Render Module A
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python3 scripts/bh_assets.py || true
+          PYTHONPATH=scripts manim -r 1920,1080 --fps 30 scripts/bh_mod_a_manim.py ModuleAScene
+          python3 scripts/bh_mod_a_mux.py
+          if [ -n "$TELEGRAM_BOT_TOKEN" ] && [ -n "$TELEGRAM_CHAT_ID" ]; then
+            curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "photo=@out/bh_mod_a_sheet.png" -F "caption=Black Hole Module A (1920x1080) 36-Frame QA" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendPhoto"
+            if [ $(stat -c%s out/bh_module_a.mp4) -lt 48000000 ]; then
+              curl -s -F "chat_id=$TELEGRAM_CHAT_ID" -F "video=@out/bh_module_a.mp4" -F "caption=Black Hole Module A (00:00-02:20)" "https://api.telegram.org/bot$TELEGRAM_BOT_TOKEN/sendVideo"
+            fi
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bh-module-a-1080p
+          path: |
+            out/bh_module_a.mp4
+            out/bh_mod_a_sheet.png
