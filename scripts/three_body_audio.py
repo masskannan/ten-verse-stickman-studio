@@ -1,31 +1,30 @@
-import asyncio, json, os, subprocess, time, wave
+import asyncio, os, subprocess, time, wave
 import numpy as np
 import edge_tts
 
 BEATS = [
-    ("b1", "Two suns orbit in perfect peace. Predictable for billions of years. Until you add just one more.",
-     "THE THREE-BODY PROBLEM", "2 SUNS = PERFECT ORDER", "STABLE FOR BILLIONS OF YEARS"),
-    ("b2", "The moment a third star enters, gravity turns into pure chaos. Even Newton and Einstein could not solve it.",
-     "ADD ONE MORE STAR", "GRAVITY TURNS TO CHAOS", "3 BODIES = UNSOLVABLE"),
-    ("b3", "Watch closely: Blue, Gold, or Pink. Which planet gets flung into deep space first? Lock your guess!",
-     "PREDICT THE EJECTION", "BLUE · GOLD · OR PINK?", "LOCK YOUR GUESS IN 3... 2... 1..."),
-    ("b4", "Shift one star by just zero point zero zero zero one. At first they match, then tear into opposite futures.",
-     "BUTTERFLY SENSITIVITY", "INITIAL SHIFT: 0.0001", "TINY SHIFT = OPPOSITE FUTURES"),
-    ("b5", "If Earth had three suns, seasons would vanish. One day freezing ice, the next day boiling fire.",
-     "WHAT IF EARTH HAD 3 SUNS?", "CHAOTIC CLIMATE EXTREMES", "ICE ONE DAY · FIRE THE NEXT"),
-    ("b6", "Yet hidden inside chaos are rare miracles, like this figure-eight dance. Tap Like if this is hypnotic.",
-     "ISLAND OF ORDER", "FIGURE-8 ORBIT (1993)", "TAP LIKE IF THIS IS HYPNOTIC"),
-    ("b7", "Even our closest neighbor, Alpha Centauri, is a real three-star system dancing right now.",
+    ("b1", "Did you know two suns can orbit each other in perfect peace for billions of years? Until you add just one more.",
+     "THE THREE-BODY PROBLEM", "2 SUNS = PREDICTABLE ORDER", "F = G·m1·m2 / r² (SOLVABLE)"),
+    ("b2", "The moment a third star enters, gravity turns into a tug of war. Not even supercomputers can predict their path forever.",
+     "ADD ONE MORE STAR", "GRAVITY TUG-OF-WAR", "3 BODIES = UNSOLVABLE CHAOS"),
+    ("b3", "Have you ever wondered why? One star steals energy from the others, until it gets flung out into deep space.",
+     "WHY DOES IT BREAK?", "KINETIC ENERGY TRANSFER", "ONE STAR GETS EJECTED"),
+    ("b4", "Now shift just one star by one ten-thousandth. At first both universes match, then they tear into opposite futures.",
+     "BUTTERFLY SENSITIVITY", "UNIVERSE A VS UNIVERSE B", "TINY SHIFT · OPPOSITE FUTURES"),
+    ("b5", "If our Earth orbited three suns, seasons would vanish. One day frozen solid, the next day boiling fire.",
+     "WHAT IF EARTH HAD 3 SUNS?", "EXTREME CLIMATE SWINGS", "FROZEN ICE · BOILING FIRE"),
+    ("b6", "Yet hidden inside chaos is a rare miracle, discovered in 1993: three stars chasing each other in a perfect figure eight.",
+     "RARE MIRACLE (1993)", "THE FIGURE-8 ORBIT", "ORDER HIDING INSIDE CHAOS"),
+    ("b7", "Our closest neighbor, Alpha Centauri, is a real three-star system doing this dance right now.",
      "ALPHA CENTAURI · 4.37 LY", "REAL 3-STAR SYSTEM", "ALPHA A + B + PROXIMA"),
-    ("b8", "Next episode: what happens when a star falls into a Black Hole? Subscribe so you don't miss it, because...",
-     "NEXT: BLACK HOLE COLLAPSE", "SUBSCRIBE FOR PART 2", "FOLLOW FOR DAILY PHYSICS"),
+    ("b8", "And what happens when one of these stars falls into a Black Hole? That story is coming next.",
+     "COMING NEXT...", "STAR VS BLACK HOLE", "STAY TUNED FOR PART 2"),
 ]
 
 async def _tts(text, out_mp3):
-    for i, v in enumerate(["en-US-AndrewNeural", "en-US-GuyNeural"]):
+    for v in ["en-US-BrianNeural", "en-US-ChristopherNeural"]:
         try:
-            await edge_tts.Communicate(text, v, rate="+5%").save(out_mp3)
-            return
+            await edge_tts.Communicate(text, v, rate="+0%").save(out_mp3); return
         except Exception as e:
             print("edge-tts warn:", e); await asyncio.sleep(0.5)
     from gtts import gTTS
@@ -47,18 +46,18 @@ def build_audio_and_subs():
         cur_ms = end_ms + 90
         timeline.append({"id": bid, "mp3": mp3, "start_ms": start_ms,
                          "end_ms": end_ms, "text": line, "h1": h1, "h2": h2, "bot": bot})
-    total_s = max(55.0, (cur_ms + 700) / 1000.0)
+    total_s = (cur_ms + 350) / 1000.0
     sr, n = 48000, int(total_s * 48000)
     t = np.linspace(0, total_s, n, dtype=np.float32)
-    aud = 0.13*np.sin(2*np.pi*55*t) + 0.08*np.sin(2*np.pi*82.41*t) + 0.05*np.sin(2*np.pi*110*t + 0.5*np.sin(0.6*t))
+    aud = 0.12*np.sin(2*np.pi*55*t) + 0.08*np.sin(2*np.pi*82.41*t) + 0.05*np.sin(2*np.pi*110*t + 0.5*np.sin(0.6*t))
     for i, b in enumerate(timeline):
         s_idx = int((b["start_ms"] / 1000.0) * sr)
-        w_len = min(int(0.28 * sr), n - s_idx)
+        w_len = min(int(0.26 * sr), n - s_idx)
         if w_len > 0:
-            wt = np.linspace(0, 0.28, w_len, dtype=np.float32)
-            freq = 135.0 if i in (1, 2, 4) else 420.0
-            aud[s_idx:s_idx+w_len] += 0.26 * np.exp(-wt * 12.0) * np.sin(2 * np.pi * (freq * np.exp(-wt * 4.0)) * wt)
-    env = np.minimum(1.0, t / 0.6) * np.minimum(1.0, (total_s - t) / 0.8)
+            wt = np.linspace(0, 0.26, w_len, dtype=np.float32)
+            freq = 135.0 if i in (1, 2, 4, 7) else 380.0
+            aud[s_idx:s_idx+w_len] += 0.24 * np.exp(-wt * 12.0) * np.sin(2 * np.pi * (freq * np.exp(-wt * 4.0)) * wt)
+    env = np.minimum(1.0, t / 0.6) * np.minimum(1.0, (total_s - t) / 0.5)
     pcm = np.clip(aud * env * 18500, -32767, 32767).astype(np.int16)
     with wave.open("out/bgm.wav", "wb") as wf:
         wf.setnchannels(2); wf.setsampwidth(2); wf.setframerate(sr)
@@ -68,7 +67,7 @@ def build_audio_and_subs():
         return f"{h}:{m:02d}:{s:02d}.{cs:02d}"
     ass = ["[Script Info]", "ScriptType: v4.00+", "PlayResX: 1080", "PlayResY: 1920", "[V4+ Styles]",
            "Format: Name, Fontname, Fontsize, PrimaryColour, BackColour, Bold, Alignment, MarginL, MarginR, MarginV, BorderStyle, Outline, Shadow",
-           "Style: Default,DejaVu Sans,46,&H00FFFFFF,&H80000000,-1,2,70,180,620,1,4,0",
+           "Style: Default,DejaVu Sans,44,&H00FFFFFF,&H80000000,-1,2,70,180,530,1,4,0",
            "[Events]", "Format: Layer, Start, End, Style, Text"]
     for b in timeline:
         words = b["text"].split()
@@ -77,8 +76,7 @@ def build_audio_and_subs():
         c_ms, span = b["start_ms"], b["end_ms"] - b["start_ms"]
         for c in chunks:
             d_c = int(span * (len(c) / tot_ch))
-            ass.append(f"Dialogue: 0,{fmt(c_ms)},{fmt(c_ms+d_c)},Default,{{\\fscx110\\fscy110\\t(0,80,\\fscx100\\fscy100)}}{c.upper()}")
+            ass.append(f"Dialogue: 0,{fmt(c_ms)},{fmt(c_ms+d_c)},Default,{{\\fscx108\\fscy108\\t(0,80,\\fscx100\\fscy100)}}{c.upper()}")
             c_ms += d_c
     open("out/subs.ass", "w").write("\n".join(ass))
-    json.dump({"total_s": total_s, "beats": timeline}, open("out/timeline.json", "w"), indent=2)
     return total_s, timeline
